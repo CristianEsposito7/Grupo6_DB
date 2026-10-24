@@ -1,36 +1,80 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
+# Dependencies
+/app/node_modules/
+/app/.pnp
+/app/.pnp.js
 
-# testing
-/coverage
+# Testing
+/app/coverage/
+/app/test-results/
+/app/playwright-report/
+/app/coverage-final.json
 
-# next.js
-/.next/
-/out/
+# Next.js
+/app/.next/
+/app/out/
 
-# production
-/build
+# Production builds
+/app/build/
+/app/dist/
 
-# misc
+# Miscellaneous
 .DS_Store
+Thumbs.db
 *.pem
 
-# debug
+# Debug logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+/app/*.log
 
-# local env files
-.env*.local
+# Local environment files
 .env
+.env.*
+!.env.example
+!.env.*.example
+/app/.env
+/app/.env.*
+!/app/.env.example
+!/app/.env.*.example
 
-# vercel
-.vercel
+# Vercel
+/app/.vercel/
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# TypeScript
+/app/*.tsbuildinfo
+/app/next-env.d.ts
+
+# SQL Server - physical database files and backups
+*.mdf
+*.ndf
+*.ldf
+*.bak
+*.trn
+
+# SQL Server - local exports and generated artifacts
+/db/**/*.dacpac
+/db/**/*.bacpac
+/db/**/Generated/
+/db/**/obj/
+/db/**/bin/
+
+# Local database configuration and credentials
+/db/.env
+/db/.env.*
+/db/**/secrets.json
+/db/**/credentials.json
+
+# Editor and IDE settings
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
