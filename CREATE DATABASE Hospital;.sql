@@ -67,10 +67,12 @@ CREATE TABLE CAMA (
 CREATE TABLE INTERNACION (
     id_int              INT         NOT NULL   IDENTITY(0,1),
     fecha_inicio_int    DATE        NOT NULL,
-    fecha_fin_int       DATE        CHECK(fecha_fin_int is NULL or fecha_fin_int>=fecha_inicio_int), --Logico
+    fecha_fin_int       DATE        NULL, 
     tipo_doc            VARCHAR(10) NOT NULL,
     nro_doc             INT         CHECK(nro_doc>=0),
     matricula           SMALLINT    CHECK(matricula>=0),   -- medico principal
+
+    CONSTRAINT CK_internacion_Fechas CHECK(fecha_fin_int is NULL or fecha_fin_int>=fecha_inicio_int), --Logico
     PRIMARY KEY (id_int),
     FOREIGN KEY (tipo_doc, nro_doc) REFERENCES PACIENTE (tipo_doc, nro_doc) ON UPDATE CASCADE ON DELETE CASCADE,
     FOREIGN KEY (matricula) REFERENCES MEDICO (matricula) ON UPDATE CASCADE ON DELETE CASCADE,
@@ -111,7 +113,9 @@ CREATE TABLE PERIODO_DE_VACACIONES (
     nro_vacacion     INT        IDENTITY(0,1),
     matricula        SMALLINT   NOT NULL,
     fecha_inicio_vac DATE       NOT NULL,
-    fecha_fin_vac    DATE       NOT NULL CHECK(fecha_fin_vac>fecha_inicio_vac),
+    fecha_fin_vac    DATE       NOT NULL,
+    CONSTRAINT fecha_vaciones
+     CHECK(fecha_fin_vac>fecha_inicio_vac),
     PRIMARY KEY (matricula, nro_vacacion),
     FOREIGN KEY (matricula) REFERENCES MEDICO (matricula) ON UPDATE CASCADE ON DELETE CASCADE,
 );
@@ -121,7 +125,9 @@ CREATE TABLE TURNO (
     id_turno            INT     IDENTITY(0,1),
     fecha_turno         DATE    NOT NULL,
     hora_inicio_turno   TIME(0) NOT NULL,
-    hora_fin_turno      TIME(0) NOT NULL CHECK(hora_fin_turno>=hora_inicio_turno),
+    hora_fin_turno      TIME(0) NOT NULL,
+    CONSTRAINT horas_turno
+     CHECK(hora_fin_turno>=hora_inicio_turno),
     PRIMARY KEY (id_turno)
 );
  
