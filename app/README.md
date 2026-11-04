@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# Sistema de internaciones
 
-## Getting Started
+Aplicación Next.js con App Router y TypeScript. Node.js 24 recomendado para ejecutar las pruebas TypeScript sin dependencias adicionales.
 
-First, run the development server:
+Desde esta carpeta:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```powershell
+npm.cmd run dev
+npm.cmd test
+npm.cmd run lint
+npm.cmd run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+En otros shells se puede usar `npm` directamente. `npm.cmd` evita el bloqueo de scripts de PowerShell.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Pantallas
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `/`: inicio y navegación.
+- `/habitaciones`: disponibilidad por sector y detalle paginado de camas.
+- `/internaciones`: búsqueda de comentarios por número de internación.
+- `/configuracion`: formulario para guardar y probar una conexión SQL Server, con autenticación SQL o Windows integrada.
 
-## Learn More
+La configuración se administra desde localhost y se guarda en `.local/database.json`, excluido de Git. La contraseña SQL se almacena en ese archivo local y no se devuelve al navegador. Windows requiere ODBC Driver 18 for SQL Server instalado y utiliza la identidad del proceso de la aplicación. Ver [configuración de conexión](../docs/configuracion-conexion.md).
 
-To learn more about Next.js, take a look at the following resources:
+## Integración de datos
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Los componentes consumen la API; el servicio depende del contrato `ConsultasHospital` de `lib/hospital/contracts.ts`. Implementar ese puerto en un adaptador SQL exclusivo de servidor y conectarlo en `lib/server/hospital.ts` permite incorporar las consultas sin cambiar las pantallas.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+La integración de las consultas del hospital todavía está pendiente. La configuración y su prueba de conexión ya están implementadas; el proveedor de camas/comentarios sigue devolviendo HTTP 503 y no consume todavía la configuración guardada. No devuelve datos de demostración. Las únicas implementaciones con datos de prueba se encuentran en los tests.
 
-## Deploy on Vercel
+API disponible:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `GET /api/sectores/camas-libres`
+- `GET /api/sectores/[idSector]/camas-libres?pagina=1&tamanio=20`
+- `GET /api/internaciones/[idInternacion]/comentarios?pagina=1&tamanio=20`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Las respuestas distinguen éxito, validación, entidad inexistente e indisponibilidad, y desactivan el almacenamiento en caché.
+
+Ver [contratos de datos](../docs/contratos-datos.md), [estado actual](../docs/estado-implementacion-app.md), [plan](../docs/plan-frontend-backend.md) y [dependencias DB](../docs/solicitudes-db.md).
+
+Las escrituras necesarias del plan están autorizadas, pero todavía no se implementaron. Las operaciones compuestas dependerán de interfaces transaccionales del equipo DB. La aplicación no crea ni modifica el esquema, procedimientos, triggers o migraciones.

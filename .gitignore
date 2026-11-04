@@ -62,6 +62,7 @@ yarn-error.log*
 /db/**/bin/
 
 # Local database configuration and credentials
+/app/.local/
 /db/.env
 /db/.env.*
 /db/**/secrets.json
@@ -74,6 +75,8 @@ yarn-error.log*
 .idea/
 
 # Temporary files
+__pycache__/
+*.py[cod]
 *.tmp
 *.temp
 *.swp

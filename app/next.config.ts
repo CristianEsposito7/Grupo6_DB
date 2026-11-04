@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["mssql", "msnodesqlv8"],
   /* config options here */
   experimental: {
     agentFeedback: true,
