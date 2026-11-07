@@ -1,0 +1,26 @@
+[
+  {
+    "username": "admin",
+    "passwordHash": "$2b$12$ZTbdKb8WV9nwW5sXB5OkIOwbAc7NThhEHuuDjp3J2ye.Or4DqMEPu",
+    "rol": "admin",
+    "activo": true
+  },
+  {
+    "username": "dra.perez",
+    "passwordHash": "$2b$12$ZmbT.ZhF21XgX0PUIUqfduHPTS/YdKacPQBizYSjHOn6XzfUJhZNG",
+    "rol": "medico",
+    "activo": true
+  },
+  {
+    "username": "paciente1",
+    "passwordHash": "$2b$12$vLpU7WCjSP1aOCxO/8sIue3dbAnL5uRN7Eixg2yi3MjjeL06Kkj3O",
+    "rol": "paciente",
+    "activo": true
+  },
+  {
+    "username": "ex.empleado",
+    "passwordHash": "$2b$12$n79YVbJW9Wq6KoT.clStfeBXZ8RKsQJTqwpDhDq2IYowq0maEhy8e",
+    "rol": "medico",
+    "activo": false
+  }
+]
