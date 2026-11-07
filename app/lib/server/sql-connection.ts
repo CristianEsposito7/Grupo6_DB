@@ -6,7 +6,7 @@ import { ErrorConexion } from "../connection/validation";
 export async function probarConexionSql(config: ConexionGuardada) {
   let driver: typeof import("mssql");
   try {
-    driver = config.autenticacion === "windows" ? (await import("mssql/msnodesqlv8.js")).default : (await import("mssql")).default;
+    driver = config.autenticacion === "windows" ? (await import("mssql/msnodesqlv8")).default : (await import("mssql")).default;
   } catch {
     throw new ErrorConexion("No se pudo cargar el controlador de conexión. Para Windows se requieren msnodesqlv8 y un controlador ODBC de SQL Server.", 503);
   }

@@ -92,7 +92,7 @@ def generar(fecha: date, semilla: int = 6, nombres: Path | None = None, apellido
     for i in range(32):
         agregar("PERSONA", tipo_doc="DNI", nro_doc=90_000_000 + i,
                 apellido=rng.choice(apellidos_validos), nombre_persona=rng.choice(nombres_validos),
-                es_paciente=(i == 0 or i >= 18))
+                es_paciente=(i == 0 or i >= 18),activo = True)
     foto = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=")
     for i in range(18):
         agregar("MEDICO", matricula=1000 + i, cuil_cuit=cuil(90_000_000 + i), foto=foto,
