@@ -20,7 +20,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "mssql/msnodesqlv8.js": ["./node_modules/mssql/msnodesqlv8"]
     }
   },
   "include": [

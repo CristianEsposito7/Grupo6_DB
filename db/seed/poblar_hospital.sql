@@ -1,5 +1,5 @@
 ﻿-- DATOS SINTETICOS. Generado por scripts/generar_datos_hospital.py.
--- Referencia: 2026-11-03; semilla: 6; diccionarios en docs/.
+-- Referencia: 2026-11-07; semilla: 6; diccionarios en docs/.
 -- Ejecutar SOLO sobre las 18 tablas VACIAS de una base Hospital de pruebas.
 -- No borra datos, no cambia el esquema, no desactiva constraints ni reseedea identidades.
 -- Sin transaccion: si un error interrumpe la carga, puede quedar parcial; no reejecutar sobre ella.
@@ -89,38 +89,38 @@ IF CONVERT(date, SYSDATETIME()) < CONVERT(date, '20261021', 112)
     THROW 51004, N'El seed contiene recorridos futuros para la fecha de este servidor.', 1;
 
 -- PERSONA: 32 filas
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000000, N'Vicente', N'Mia', 1);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000001, N'Calvo', N'Malena', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000002, N'Vargas', N'Gimena', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000003, N'Benítez', N'Abel', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000004, N'Cortés', N'Priscilla', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000005, N'Pérez', N'Maia', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000006, N'Vargas', N'Vannina', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000007, N'Jiménez', N'Graciela', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000008, N'Vázquez', N'Alan', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000009, N'Garrido', N'Malena', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000010, N'Vidal', N'Érica', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000011, N'Soler', N'Kiara', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000012, N'Núñez', N'Marisol', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000013, N'Sánchez', N'Cinthia', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000014, N'Domínguez', N'Melody', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000015, N'Ortiz', N'Solange', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000016, N'Soler', N'Gimena', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000017, N'Rubio', N'Zahira', 0);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000018, N'Ramos', N'Sabrina', 1);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000019, N'Cambil', N'Liu', 1);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000020, N'Herrera', N'Christian', 1);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000021, N'Iglesias', N'Zahira', 1);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000022, N'Marín', N'Zaira', 1);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000023, N'Gallego', N'Lucila', 1);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000024, N'Santiago', N'Cinthia', 1);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000025, N'Torres', N'Érica', 1);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000026, N'Santiago', N'Nelson', 1);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000027, N'Vicente', N'Giselle', 1);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000028, N'Campos', N'Bianca', 1);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000029, N'Pérez', N'Érica', 1);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000030, N'Romero', N'Judith', 1);
-INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente]) VALUES (N'DNI', 90000031, N'Morales', N'Elsa', 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000000, N'Vicente', N'Mia', 1, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000001, N'Calvo', N'Malena', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000002, N'Vargas', N'Gimena', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000003, N'Benítez', N'Abel', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000004, N'Cortés', N'Priscilla', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000005, N'Pérez', N'Maia', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000006, N'Vargas', N'Vannina', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000007, N'Jiménez', N'Graciela', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000008, N'Vázquez', N'Alan', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000009, N'Garrido', N'Malena', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000010, N'Vidal', N'Érica', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000011, N'Soler', N'Kiara', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000012, N'Núñez', N'Marisol', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000013, N'Sánchez', N'Cinthia', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000014, N'Domínguez', N'Melody', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000015, N'Ortiz', N'Solange', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000016, N'Soler', N'Gimena', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000017, N'Rubio', N'Zahira', 0, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000018, N'Ramos', N'Sabrina', 1, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000019, N'Cambil', N'Liu', 1, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000020, N'Herrera', N'Christian', 1, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000021, N'Iglesias', N'Zahira', 1, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000022, N'Marín', N'Zaira', 1, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000023, N'Gallego', N'Lucila', 1, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000024, N'Santiago', N'Cinthia', 1, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000025, N'Torres', N'Érica', 1, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000026, N'Santiago', N'Nelson', 1, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000027, N'Vicente', N'Giselle', 1, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000028, N'Campos', N'Bianca', 1, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000029, N'Pérez', N'Érica', 1, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000030, N'Romero', N'Judith', 1, 1);
+INSERT INTO [dbo].[PERSONA] ([tipo_doc], [nro_doc], [apellido], [nombre_persona], [es_paciente], [activo]) VALUES (N'DNI', 90000031, N'Morales', N'Elsa', 1, 1);
 
 -- PACIENTE: 15 filas
 INSERT INTO [dbo].[PACIENTE] ([tipo_doc], [nro_doc], [fecha_nacimiento], [sexo]) VALUES (N'DNI', 90000018, CONVERT(date, '20011007', 112), N'M');

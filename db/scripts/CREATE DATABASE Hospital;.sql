@@ -1,5 +1,6 @@
 CREATE DATABASE Hospital;
 GO
+
 USE Hospital;
 GO
 
@@ -10,6 +11,7 @@ CREATE TABLE PERSONA (
     apellido        VARCHAR(20) NOT NULL,
     nombre_persona  VARCHAR(20) NOT NULL,
     es_paciente     BIT         NOT NULL,
+    activo          BIT         NOT NULL, 
     PRIMARY KEY (tipo_doc, nro_doc)
 );
 
@@ -20,21 +22,21 @@ CREATE TABLE PACIENTE (
     fecha_nacimiento  DATE        NOT NULL,
     sexo              CHAR(1)  NOT NULL   CHECK(sexo='F' OR sexo='M'),
     PRIMARY KEY (tipo_doc, nro_doc),
-    FOREIGN KEY (tipo_doc, nro_doc) REFERENCES PERSONA (tipo_doc, nro_doc) --ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (tipo_doc, nro_doc) REFERENCES PERSONA (tipo_doc, nro_doc) ON UPDATE CASCADE --ON DELETE CASCADE,
 );
 
  
 -- 3. MEDICO
 CREATE TABLE MEDICO (
-    matricula         SMALLINT       CHECK(matricula>=0),
+    matricula         SMALLINT       NOT NULL CHECK(matricula>=0),
     cuil_cuit         VARCHAR(13)    NOT NULL CHECK(cuil_cuit LIKE '[0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9]'),
     foto              VARBINARY(MAX) NOT NULL,
     max_guardias      TINYINT ,      --CHECK(max_guardias>=0) redundante tinyint va de [0,255]
     fecha_de_ingreso  DATE           NOT NULL,
     tipo_doc          VARCHAR(10)    NOT NULL,
-    nro_doc           INT            CHECK(nro_doc>=0),
+    nro_doc           INT            NOT NULL CHECK(nro_doc>=0),
     PRIMARY KEY (matricula),
-    FOREIGN KEY (tipo_doc, nro_doc) REFERENCES PERSONA (tipo_doc, nro_doc) --ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (tipo_doc, nro_doc) REFERENCES PERSONA (tipo_doc, nro_doc) ON UPDATE CASCADE --ON DELETE CASCADE,
 );
  
 -- 6. SECTOR
@@ -51,7 +53,7 @@ CREATE TABLE HABITACION (
     orientacion     CHAR(1)     NOT NULL    CHECK(orientacion='N' OR orientacion='S' OR orientacion='E' OR orientacion='O'),
     id_sector       TINYINT     NOT NULL,
     PRIMARY KEY (nro_habitacion),
-    FOREIGN KEY (id_sector) REFERENCES SECTOR (id_sector) ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (id_sector) REFERENCES SECTOR (id_sector) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 -- 8. CAMA
@@ -60,7 +62,7 @@ CREATE TABLE CAMA (
     nro_cama        TINYINT    NOT NULL,
     estado_cama     VARCHAR(7) NOT NULL     CHECK(estado_cama='Libre' OR estado_cama='Ocupada'),
     PRIMARY KEY (nro_habitacion, nro_cama),
-    FOREIGN KEY (nro_habitacion) REFERENCES HABITACION (nro_habitacion) ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (nro_habitacion) REFERENCES HABITACION (nro_habitacion) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 -- 4. INTERNACION (fecha_de_fin queda NULL mientras el paciente sigue internado)
@@ -74,8 +76,8 @@ CREATE TABLE INTERNACION (
 
     CONSTRAINT CK_internacion_Fechas CHECK(fecha_fin_int is NULL or fecha_fin_int>=fecha_inicio_int), --Logico
     PRIMARY KEY (id_int),
-    FOREIGN KEY (tipo_doc, nro_doc) REFERENCES PACIENTE (tipo_doc, nro_doc) ON UPDATE CASCADE ON DELETE CASCADE,
-    FOREIGN KEY (matricula) REFERENCES MEDICO (matricula) ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (tipo_doc, nro_doc) REFERENCES PACIENTE (tipo_doc, nro_doc) ON UPDATE CASCADE, --ON DELETE CASCADE,
+    FOREIGN KEY (matricula) REFERENCES MEDICO (matricula) --ON UPDATE CASCADE<provisorio> --ON DELETE CASCADE 
 );
  
 -- 5. ASIGNADO_A
@@ -87,7 +89,7 @@ CREATE TABLE ASIGNADO_A (
     nro_cama            TINYINT     NOT NULL,
     PRIMARY KEY (id_int, fecha_asignacion, hora_asignacion),
     FOREIGN KEY (id_int) REFERENCES INTERNACION (id_int) ON UPDATE CASCADE ON DELETE CASCADE,
-    FOREIGN KEY (nro_habitacion, nro_cama) REFERENCES CAMA (nro_habitacion, nro_cama) ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (nro_habitacion, nro_cama) REFERENCES CAMA (nro_habitacion, nro_cama) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 -- 11. ESPECIALIDAD
@@ -105,7 +107,7 @@ CREATE TABLE SE_ESPECIALIZA (
     hace_guardia     BIT        NOT NULL,
     PRIMARY KEY (matricula, id_especialidad),
     FOREIGN KEY (matricula) REFERENCES MEDICO (matricula) ON UPDATE CASCADE ON DELETE CASCADE,
-    FOREIGN KEY (id_especialidad) REFERENCES ESPECIALIDAD (id_especialidad) ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (id_especialidad) REFERENCES ESPECIALIDAD (id_especialidad) ON UPDATE CASCADE ON DELETE CASCADE
 );
  
 -- 10. PERIODO_DE_VACACIONES
@@ -117,7 +119,7 @@ CREATE TABLE PERIODO_DE_VACACIONES (
     CONSTRAINT fecha_vaciones
      CHECK(fecha_fin_vac>fecha_inicio_vac),
     PRIMARY KEY (matricula, nro_vacacion),
-    FOREIGN KEY (matricula) REFERENCES MEDICO (matricula) ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (matricula) REFERENCES MEDICO (matricula) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 -- 13. TURNO
@@ -138,7 +140,7 @@ CREATE TABLE HACE_GUARDIA_EN (
     id_turno         INT        NOT NULL,
     PRIMARY KEY (matricula, id_turno, id_especialidad),
     FOREIGN KEY (matricula, id_especialidad) REFERENCES SE_ESPECIALIZA (matricula, id_especialidad) ON UPDATE CASCADE ON DELETE CASCADE,
-    FOREIGN KEY (id_turno) REFERENCES TURNO (id_turno) ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (id_turno) REFERENCES TURNO (id_turno) ON UPDATE CASCADE ON DELETE CASCADE
 );
  
 -- 15. RONDA
@@ -147,7 +149,7 @@ CREATE TABLE RONDA (
     id_turno   INT     NOT NULL,
     dia_sem    CHAR(2) CHECK(dia_sem IN ('LU', 'MA', 'MI', 'JU', 'VI', 'SA', 'DO')), --mejor para no confundir M y m de Martes y miercoles
     PRIMARY KEY (cod_ronda),
-    FOREIGN KEY (id_turno) REFERENCES TURNO (id_turno) ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (id_turno) REFERENCES TURNO (id_turno) ON UPDATE CASCADE ON DELETE CASCADE
 );
  
 -- 16. ES_PUNTO_DE_CONTROL_DE
@@ -156,7 +158,7 @@ CREATE TABLE ES_PUNTO_DE_CONTROL_DE (
     nro_habitacion  SMALLINT    NOT NULL,
     PRIMARY KEY (cod_ronda, nro_habitacion),
     FOREIGN KEY (cod_ronda) REFERENCES RONDA (cod_ronda) ON UPDATE CASCADE ON DELETE CASCADE,
-    FOREIGN KEY (nro_habitacion) REFERENCES HABITACION (nro_habitacion) ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (nro_habitacion) REFERENCES HABITACION (nro_habitacion) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 -- 14. RECORRIDO
@@ -169,7 +171,7 @@ CREATE TABLE RECORRIDO (
     id_especialidad TINYINT    NOT NULL,
     PRIMARY KEY (id_recorrido),
     FOREIGN KEY (cod_ronda) REFERENCES RONDA (cod_ronda) ON UPDATE CASCADE ON DELETE CASCADE,
-    FOREIGN KEY (matricula, id_especialidad) REFERENCES SE_ESPECIALIZA (matricula, id_especialidad) ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (matricula, id_especialidad) REFERENCES SE_ESPECIALIZA (matricula, id_especialidad) ON UPDATE CASCADE ON DELETE CASCADE
 );
  
 -- 17. COMENTARIO
@@ -197,14 +199,11 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    DELETE m FROM MEDICO m
-    JOIN deleted d ON d.tipo_doc = m.tipo_doc AND d.nro_doc = m.nro_doc;
+    UPDATE pe 
+    SET activo = 0 
+    FROM PERSONA pe
+    JOIN deleted d ON d.tipo_doc = pe.tipo_doc AND d.nro_doc = pe.nro_doc
 
-    DELETE p FROM PACIENTE p
-    JOIN deleted d ON d.tipo_doc = p.tipo_doc AND d.nro_doc = p.nro_doc;
-
-    DELETE pe FROM PERSONA pe
-    JOIN deleted d ON d.tipo_doc = pe.tipo_doc AND d.nro_doc = pe.nro_doc;
 END;
 GO
 
