@@ -1,6 +1,7 @@
 import "server-only";
 import type { ConsultasHospital } from "../hospital/contracts";
 import { crearConsultasHospital, ErrorHospital } from "../hospital/service";
+import { crearAdaptadorSql } from "./hospital-sql";
 
 async function pendiente(): Promise<never> {
   throw new ErrorHospital("NO_DISPONIBLE", "Las consultas todavía no están disponibles. Intentá nuevamente más tarde.");
@@ -13,4 +14,4 @@ const origen: ConsultasHospital = {
   consultarComentarios: pendiente,
 };
 
-export const hospital = crearConsultasHospital(origen);
+export const hospital = crearConsultasHospital(crearAdaptadorSql());

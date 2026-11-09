@@ -15,7 +15,9 @@
     "username": "paciente1",
     "passwordHash": "$2b$12$vLpU7WCjSP1aOCxO/8sIue3dbAnL5uRN7Eixg2yi3MjjeL06Kkj3O",
     "rol": "paciente",
-    "activo": true
+    "activo": true,
+    "tipoDoc" : "DNI",
+    "nroDoc" : 90000021
   },
   {
     "username": "ex.empleado",
