@@ -3,7 +3,7 @@ USE Hospital;
 
 GO
 CREATE OR ALTER PROCEDURE dbo.TrasladarPaciente
-@id_int INT, @nueva_habitacion SMALLINT, @nueva_cama TINYINT, @fecha DATE, @hora TIME (0)
+@id_int INT, @nueva_habitacion SMALLINT, @nueva_cama TINYINT
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -60,7 +60,7 @@ BEGIN
             fecha_asignacion,
             hora_asignacion
         )
-        VALUES                  (@id_int, @nueva_habitacion, @nueva_cama, @fecha, @hora);
+        VALUES                  (@id_int, @nueva_habitacion, @nueva_cama, GETDATE(), CAST (GETDATE() AS TIME));
         COMMIT TRANSACTION;
         SELECT 1 AS ok;
     END TRY
