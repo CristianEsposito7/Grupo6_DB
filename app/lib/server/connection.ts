@@ -1,17 +1,15 @@
 import "server-only";
-import { join } from "node:path";
-import { crearAlmacenConexion } from "../connection/storage";
 import { conexionPublica, ErrorConexion, validarAccesoLocal, validarConexion } from "../connection/validation";
 import type { ConexionGuardada, ResultadoConexion } from "../connection/contracts";
+import { almacenConexion } from "./almacen-conexion";
 import { probarConexionSql } from "./sql-connection";
-
-const almacen = crearAlmacenConexion(join(process.cwd(), ".local"));
+import { reiniciarPool } from "./pool";
 
 export async function atenderConexion(request: Request, accion: "leer" | "guardar" | "probar") {
   const headers = { "Cache-Control": "no-store" };
   try {
     validarAccesoLocal(request);
-    let configuracion: ConexionGuardada | null = await almacen.leer();
+    let configuracion: ConexionGuardada | null = await almacenConexion.leer();
     let mensaje: string | undefined;
     if (accion !== "leer") {
       if (Number(request.headers.get("content-length")) > 16_384) throw new ErrorConexion("La configuración enviada es demasiado grande.");
@@ -21,7 +19,8 @@ export async function atenderConexion(request: Request, accion: "leer" | "guarda
       try { datos = JSON.parse(texto); } catch { throw new ErrorConexion("La configuración enviada no es válida."); }
       configuracion = validarConexion(datos, configuracion);
       if (accion === "guardar") {
-        await almacen.guardar(configuracion);
+        await almacenConexion.guardar(configuracion);
+        await reiniciarPool(); // la próxima consulta usa la conexión nueva
         mensaje = "Configuración guardada en este servidor. Podés probar la conexión.";
       } else {
         await probarConexionSql(configuracion);

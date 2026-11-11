@@ -22,14 +22,14 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT
-        s.id_sector,
-        s.nombre_sector,
-        h.nro_habitacion,
-        h.piso,
-        h.orientacion,
-        c.nro_cama,
-        c.estado_cama
+SELECT
+    s.id_sector AS idSector,
+    s.nombre_sector AS nombreSector,
+    h.nro_habitacion AS nroHabitacion,
+    h.piso AS piso,
+    h.orientacion AS orientacion,
+    c.nro_cama AS nroCama,
+    c.estado_cama AS estadoCama
     FROM SECTOR AS s
     INNER JOIN HABITACION AS h
         ON s.id_sector = h.id_sector
