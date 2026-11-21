@@ -31,12 +31,12 @@ Las validaciones de aplicación no reemplazan las garantías de integridad de SQ
 - Validaciones de turnos nocturnos, días de ronda, números de habitación/cama/vacación, sector obligatorio y matrícula opcional.
 - API GET para disponibilidad por sector, detalle de camas y comentarios de internación.
 - Frontend consumidor de la API con carga, errores, páginas vacías, reintento y paginación; comentarios con fecha del recorrido y autor, y médico principal opcional.
-- Composición del adaptador en `app/lib/server/hospital.ts`. Actualmente responde `NO_DISPONIBLE` (HTTP 503), porque aún no hay integración SQL. No devuelve datos simulados ni listas vacías para ocultar esa dependencia.
+- Adaptador SQL conectado en `app/lib/server/hospital.ts`. Q-01 consulta disponibilidad; Q-02 usa `dbo.detalle_camas_disponibles`; Q-03 obtiene el resumen de internación y comentarios paginados mediante SQL parametrizado. La conexión se toma de la configuración local.
 - Pruebas aisladas del servicio, validaciones y respuestas HTTP con un adaptador de prueba; sin datos reales ni seeds.
 
 Se agregó `/configuracion` para guardar y probar conexiones SQL Server con autenticación SQL o Windows. La configuración queda en un archivo local excluido de Git y la prueba abre un pool temporal para ejecutar solo SELECT 1. Ver [configuracion-conexion.md](configuracion-conexion.md).
 
-No están implementados todavía el pool reutilizable de las consultas del hospital, los adaptadores SQL de camas/comentarios, los formularios de escritura, el resto de los módulos, autenticación de usuarios de la aplicación, guardias ni auditoría. Las consultas del hospital siguen desconectadas; configurar una conexión no implica que esos módulos ya la consuman.
+Los adaptadores de lectura están implementados, pero falta probarlos contra una instancia real de SQL Server y verificar los permisos y el procedimiento `dbo.detalle_camas_disponibles`. No están implementados los formularios de escritura, el resto de los módulos, autenticación de usuarios de la aplicación, guardias ni auditoría.
 
 ## Esquema inspeccionado
 
@@ -48,10 +48,9 @@ La lectura de disponibilidad usará `CAMA.estado_cama`, sin reconstruir ocupaci�
 
 ## Verificación
 
-- `npm.cmd test`: 15 pruebas aprobadas de reglas de negocio, validación, inyección del adaptador, listas vacías, entidades inexistentes, indisponibilidad, configuración/almacenamiento de conexión y ocultación de errores internos. Requiere Node.js con soporte de ejecución TypeScript mediante strip-types; verificado con Node 24.11.1.
-- `npm.cmd run lint`: aprobado.
-- `npm.cmd run build`: aprobado, incluida comprobación TypeScript y generación de las páginas y rutas API, también las de configuración.
-- Verificación HTTP contra el build servido: 200 en inicio, habitaciones e internaciones; 400 para identificadores/paginación inválidos; 503 seguro para consultas pendientes; `Cache-Control: no-store` en las respuestas API verificadas.
+- `npm test`: 15 pruebas aprobadas de reglas de negocio, validación, inyección del adaptador, listas vacías, entidades inexistentes, indisponibilidad, configuración/almacenamiento de conexión y ocultación de errores internos. Ejecutado en Node 22.16.0 con strip-types.
+- Lint y build no se ejecutaron en esta revisión: las dependencias no están instaladas en el ZIP.
+- No se verificó la API contra SQL Server real. La ejecución de tests solo valida la capa de servicio y no sustituye pruebas de integración de las consultas SQL.
 - Se sustituyeron las fuentes remotas de la plantilla por fuentes del sistema para permitir compilación sin descarga de Google Fonts. No se agregaron dependencias: Next.js resuelve internamente el marcador `server-only`.
 - Verificación visual/interactiva pendiente: el navegador integrado no pudo iniciar por un fallo de metadatos del entorno. Las comprobaciones HTTP no sustituyen esa revisión.
 - Prueba HTTP de conexión contra un destino local inaccesible: errores seguros con ambos controladores cargados. Falta comprobar una conexión exitosa y resultados SQL con una instancia real del usuario.
