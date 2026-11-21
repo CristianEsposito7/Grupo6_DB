@@ -1,46 +1,11 @@
--- ============================================================================
--- Script de medición de rendimiento: ANTES y DESPUÉS de db/scripts/indices.sql
--- Base de datos: Hospital (Microsoft SQL Server)
---
--- Modo de uso recomendado (dos pasadas comparables):
---   1. Pasada ANTES:
---      - Ejecutar este script sobre la base Hospital SIN los índices de
---        db/scripts/indices.sql (solo PKs clustered).
---      - En SSMS: activar "Include Actual Execution Plan" (Ctrl + M) antes de
---        ejecutar, o descomentar SET STATISTICS PROFILE ON / SET STATISTICS XML ON
---        más abajo para capturar el plan en sqlcmd / texto.
---      - Registrar para cada caso: logical reads (STATISTICS IO), CPU/elapsed
---        (STATISTICS TIME) y operadores del plan (Scan vs Seek, Key Lookup).
---   2. Aplicar índices:
---      - Ejecutar db/scripts/indices.sql.
---      - Opcional: actualizar estadísticas para el optimizador:
---          UPDATE STATISTICS dbo.CAMA;
---          UPDATE STATISTICS dbo.HABITACION;
---          UPDATE STATISTICS dbo.MEDICO;
---          UPDATE STATISTICS dbo.INTERNACION;
---   3. Pasada DESPUÉS:
---      - Ejecutar nuevamente este mismo script con las mismas opciones y
---        comparar logical reads, tiempos y planes de ejecución.
---
--- Notas:
---   - Este script es de SOLO LECTURA: no modifica datos, esquema, SPs ni triggers.
---   - Con datasets muy pequeños (p. ej. db/seed/poblar_hospital.sql tiene ~18
---     camas, 18 médicos y 15 internaciones, ~1 página de 8 KB por tabla), el
---     optimizador de SQL Server puede preferir un Clustered Index Scan por costo
---     mínimo. Para observar diferencias significativas en logical reads y Seeks,
---     conviene ejecutar la medición sobre un volumen de prueba ampliado.
---   - En una instancia local dedicada de pruebas, si se desea limpiar caché
---     entre pasadas, descomentar manualmente:
---       -- CHECKPOINT;
---       -- DBCC DROPCLEANBUFFERS;
---       -- DBCC FREEPROCCACHE;
--- ============================================================================
+-- Medición de rendimiento (solo lectura) ANTES y DESPUÉS de db/scripts/indices.sql.
+-- Ejecutar una vez sin índices y otra tras correr indices.sql (con Ctrl+M en SSMS
+-- o descomentando SET STATISTICS PROFILE ON para ver planes en texto).
 
 USE [Hospital];
 GO
 
--- Opciones SET necesarias para que SQL Server pueda considerar índices filtrados
--- (p. ej. IX_CAMA_Libre) tanto en SSMS como en sqlcmd.
+-- Opciones SET requeridas para que SQL Server utilice índices filtrados.
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
@@ -51,9 +16,7 @@ SET CONCAT_NULL_YIELDS_NULL ON;
 SET NUMERIC_ROUNDABORT OFF;
 GO
 
--- ----------------------------------------------------------------------------
--- 0. Diagnóstico del contexto de medición (estado de índices y volumen actual)
--- ----------------------------------------------------------------------------
+-- Estado actual de los índices y tamaño de las tablas objetivo.
 PRINT '=== 0. CONTEXTO: ÍNDICES PRESENTES EN ESTA PASADA ===';
 
 SELECT
@@ -96,10 +59,7 @@ GROUP BY ps.object_id, i.name
 ORDER BY tabla;
 GO
 
--- ----------------------------------------------------------------------------
--- Selección dinámica de parámetros reales presentes en la base (sin modificar
--- datos y antes de activar STATISTICS IO/TIME para no ensuciar las métricas).
--- ----------------------------------------------------------------------------
+-- Parámetros reales de la base (cargados antes de activar STATISTICS IO/TIME).
 DECLARE @id_sector         TINYINT;
 DECLARE @tipo_doc_medico   VARCHAR(10);
 DECLARE @nro_doc_medico    INT;
@@ -143,28 +103,19 @@ PRINT CONCAT(
     ', paciente=', ISNULL(@tipo_doc_paciente, 'NULL'), ':', ISNULL(CAST(@nro_doc_paciente AS VARCHAR(15)), 'NULL')
 );
 
--- ----------------------------------------------------------------------------
--- Activación de métricas de rendimiento y planes de ejecución
--- ----------------------------------------------------------------------------
--- En SSMS: activar "Include Actual Execution Plan" (Ctrl + M).
--- En sqlcmd o si se desea el plan real en salida tabular/XML, descomentar una:
+-- Descomentar si no se usa "Include Actual Execution Plan" (Ctrl+M) en SSMS:
 -- SET STATISTICS PROFILE ON;
 -- SET STATISTICS XML ON;
-
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
--- ============================================================================
--- CASO 1 (Q-01): Cantidad de camas libres por sector
--- Fuente: db/area_de_internaciones.sql y app/lib/server/hospital-sql.ts
--- Índices evaluados: IX_CAMA_Libre, IX_HABITACION_id_sector
--- ============================================================================
+-- Caso 1 (Q-01): camas libres por sector -> IX_CAMA_Libre, IX_HABITACION_id_sector.
 PRINT '=== CASO 1: Q-01 Cantidad de camas libres por sector ===';
 
 SELECT
-    S.id_sector   AS idSector,
+    S.id_sector     AS idSector,
     S.nombre_sector AS nombreSector,
-    COUNT(*)      AS cantidadCamasLibres
+    COUNT(*)        AS cantidadCamasLibres
 FROM dbo.CAMA AS C
 INNER JOIN dbo.HABITACION AS H
     ON C.nro_habitacion = H.nro_habitacion
@@ -175,11 +126,7 @@ GROUP BY S.id_sector, S.nombre_sector
 ORDER BY S.id_sector
 OPTION (RECOMPILE);
 
--- ============================================================================
--- CASO 2A (Q-02 - SP actual): dbo.detalle_camas_disponibles
--- Fuente: db/area_de_internaciones.sql (consumido por app/lib/server/hospital-sql.ts)
--- Índices evaluados: IX_CAMA_Libre, IX_HABITACION_id_sector
--- ============================================================================
+-- Caso 2A (Q-02): SP actual -> IX_CAMA_Libre, IX_HABITACION_id_sector.
 IF OBJECT_ID(N'dbo.detalle_camas_disponibles', N'P') IS NOT NULL
 BEGIN
     PRINT '=== CASO 2A: Q-02 EXEC dbo.detalle_camas_disponibles ===';
@@ -190,13 +137,7 @@ BEGIN
     PRINT '=== CASO 2A: OMITIDO (dbo.detalle_camas_disponibles no está creado aún) ===';
 END;
 
--- ============================================================================
--- CASO 2B (Q-02 - Filtrado por sector en SQL): CAMAS_LIBRES_DEL_SECTOR
--- Fuente: constante CAMAS_LIBRES_DEL_SECTOR en app/lib/server/hospital-sql.ts
--- Índices evaluados: IX_HABITACION_id_sector (covering) + IX_CAMA_Libre (covering)
--- Nota: OPTION (RECOMPILE) simula una consulta parametrizada sin plan cacheado
---       de la pasada anterior.
--- ============================================================================
+-- Caso 2B (Q-02): camas libres filtradas por sector -> IX_HABITACION_id_sector, IX_CAMA_Libre.
 PRINT '=== CASO 2B: Q-02 Detalle de camas libres filtrado por @id_sector ===';
 
 SELECT
@@ -213,11 +154,7 @@ WHERE h.id_sector = @id_sector
 ORDER BY h.nro_habitacion, c.nro_cama
 OPTION (RECOMPILE);
 
--- ============================================================================
--- CASO 3 (trg_persona_baja): Validación de internación activa para un médico
--- Fuente: db/scripts/CREATE DATABASE Hospital;.sql (líneas 258-265)
--- Índices evaluados: IX_MEDICO_documento + IX_INTERNACION_matricula
--- ============================================================================
+-- Caso 3 (trg_persona_baja): médico con internación activa -> IX_MEDICO_documento, IX_INTERNACION_matricula.
 PRINT '=== CASO 3: trg_persona_baja - Médico con internación activa ===';
 
 SELECT
@@ -231,11 +168,7 @@ WHERE m.tipo_doc = @tipo_doc_medico
   AND intn.fecha_fin_int IS NULL
 OPTION (RECOMPILE);
 
--- ============================================================================
--- CASO 4 (trg_persona_baja): Validación de internación activa para un paciente
--- Fuente: db/scripts/CREATE DATABASE Hospital;.sql (líneas 267-272)
--- Índice evaluado: IX_INTERNACION_paciente
--- ============================================================================
+-- Caso 4 (trg_persona_baja): paciente con internación activa -> IX_INTERNACION_paciente.
 PRINT '=== CASO 4: trg_persona_baja - Paciente con internación activa ===';
 
 SELECT
@@ -246,11 +179,7 @@ WHERE intn.tipo_doc = @tipo_doc_paciente
   AND intn.fecha_fin_int IS NULL
 OPTION (RECOMPILE);
 
--- ============================================================================
--- CASO 5A (trg_persona_baja): Proyección a HISTORIAL_INTERNACION por paciente
--- Fuente: db/scripts/CREATE DATABASE Hospital;.sql (líneas 317-333)
--- Índice evaluado: IX_INTERNACION_paciente (covering: sin Key Lookup)
--- ============================================================================
+-- Caso 5A (trg_persona_baja): historial por paciente -> IX_INTERNACION_paciente.
 PRINT '=== CASO 5A: trg_persona_baja - Historial de internaciones por paciente ===';
 
 SELECT
@@ -265,11 +194,7 @@ WHERE intn.tipo_doc = @tipo_doc_paciente
   AND intn.nro_doc = @nro_doc_paciente
 OPTION (RECOMPILE);
 
--- ============================================================================
--- CASO 5B (trg_persona_baja): Proyección a HISTORIAL_INTERNACION por médico
--- Fuente: db/scripts/CREATE DATABASE Hospital;.sql (líneas 317-340)
--- Índices evaluados: IX_MEDICO_documento + IX_INTERNACION_matricula (covering)
--- ============================================================================
+-- Caso 5B (trg_persona_baja): historial por médico -> IX_MEDICO_documento, IX_INTERNACION_matricula.
 PRINT '=== CASO 5B: trg_persona_baja - Historial de internaciones por médico ===';
 
 SELECT
@@ -286,7 +211,6 @@ WHERE m.tipo_doc = @tipo_doc_medico
   AND m.nro_doc = @nro_doc_medico
 OPTION (RECOMPILE);
 
--- Desactivar métricas al finalizar.
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 -- SET STATISTICS PROFILE OFF;
