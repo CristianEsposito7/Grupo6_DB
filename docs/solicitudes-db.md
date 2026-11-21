@@ -29,11 +29,11 @@ Contrato acordado en [contratos-datos.md](contratos-datos.md): resumen por secto
 
 Leer disponibilidad desde `CAMA.estado_cama = 'Libre'`. Pendiente del equipo: garantizar y documentar su mantenimiento consistente. Si una consulta debe usar un procedimiento existente por requisito académico, proporcionar nombre, parámetros y salida; en caso contrario, se podrá implementar mediante SELECT parametrizado.
 
-## DB-03 — Comentarios (decisión resuelta; integración pendiente)
+## DB-03 — Comentarios (implementado; falta prueba con instancia)
 
-No hace falta confirmar nuevamente fecha y autor: se usarán los del recorrido. Una internación existente sin comentarios devuelve una página vacía; una inexistente devuelve 404. El médico principal puede ser NULL y no determina el autor. `texto` se mantiene nullable de acuerdo con el esquema disponible.
+No hace falta confirmar nuevamente fecha y autor: se usan los del recorrido. Una internación existente sin comentarios devuelve una página vacía; una inexistente devuelve 404. El médico principal puede ser NULL y no determina el autor. `texto` se mantiene nullable de acuerdo con el esquema disponible.
 
-El adaptador seguirá las relaciones y claves del modelo y devolverá el contrato de lectura documentado. No se requiere añadir claves inferidas por la aplicación.
+El adaptador SQL implementa el contrato: busca la internación y paciente, obtiene médico principal opcional, cuenta y pagina comentarios usando las relaciones `REGISTRA → COMENTARIO → RECORRIDO → MEDICO → PERSONA`. Ordena por fecha y hora del recorrido e idComentario descendentes, y parametriza id/paginación. Pendiente: probarlo contra una instancia SQL Server real.
 
 ## DB-04 — Correspondencia física de las decisiones (pendiente de verificación)
 
@@ -55,8 +55,10 @@ Contrato de ejemplo a acordar: `idInternacion`, habitación/cama destino y fecha
 
 La aplicación no abrirá transacciones ni creará procedimientos para resolver esta dependencia.
 
-## DB-07 — Guardias, auditoría e identidad (pendiente)
+## DB-07 — Guardias, auditoría e identidad (guardias implementadas; auditoría pendiente)
 
-Definir cantidad de médicos por especialidad/turno, las tres franjas diarias, equidad, vacaciones, máximos, días consecutivos y cobertura imposible. Resolver la relación entre rondas recurrentes y turnos fechados. Entregar contratos para generar/confirmar propuestas mensuales y aclarar su persistencia.
+Se agregó `dbo.GenerarGuardiasMensuales` en `db/scripts/GenerarGuardiasMensuales.sql` y su verificación independiente en `db/scripts/ValidarGuardiasMensuales.sql`. El planificador crea las tres franjas diarias y asigna un médico por especialidad y franja, con habilitación, vacaciones, máximos mensuales, equidad heurística y prohibición de días consecutivos. Los supuestos y límites están en `docs/implementacion-asignacion-guardias.md`; el grupo debe confirmar que la cantidad exacta de médicos y los horarios sean los acordados.
+
+No se crean rondas ni puntos de control: resolver la relación entre rondas recurrentes y turnos fechados sigue pendiente. El procedimiento debe probarse contra SQL Server real.
 
 Para auditoría, entregar fuente consultable, campos, filtros, permisos y mecanismo verificable de identidad del usuario final. Falta definir autenticación y autorización de la aplicación antes de exponer datos clínicos en un despliegue real.
