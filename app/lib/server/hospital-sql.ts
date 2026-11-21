@@ -132,8 +132,104 @@ export function crearAdaptadorSql(): ConsultasHospital {
 
     // Q-03
     consultarComentarios: (idInternacion, paginacion) => conPool(async (pool) => {
-    // TODO: implementar procedimiento almacenado para consultar comentarios.
-    throw new Error("Pendiente de implementación: Q-03");
+      // Primero se verifica la internación: una existente sin comentarios debe
+      // devolver una página vacía, mientras que una inexistente devuelve null.
+      const internacionResult = await pool.request()
+        .input("idInternacion", idInternacion)
+        .query<FilaInternacion>(`
+          SELECT
+            i.id_int AS idInternacion,
+            p.tipo_doc AS tipoDoc,
+            p.nro_doc AS nroDoc,
+            p.nombre_persona AS nombre,
+            p.apellido AS apellido,
+            CONVERT(char(10), i.fecha_inicio_int, 23) AS fechaInicio,
+            CONVERT(char(10), i.fecha_fin_int, 23) AS fechaFin,
+            i.matricula AS matriculaPrincipal,
+            pp.nombre_persona AS nombrePrincipal,
+            pp.apellido AS apellidoPrincipal
+          FROM INTERNACION i
+          JOIN PERSONA p
+            ON p.tipo_doc = i.tipo_doc AND p.nro_doc = i.nro_doc
+          LEFT JOIN MEDICO mp ON mp.matricula = i.matricula
+          LEFT JOIN PERSONA pp
+            ON pp.tipo_doc = mp.tipo_doc AND pp.nro_doc = mp.nro_doc
+          WHERE i.id_int = @idInternacion;
+        `);
+
+      const internacion = internacionResult.recordset[0];
+      if (!internacion) return null;
+
+      const desde = desplazamiento(paginacion);
+      const comentariosResult = await pool.request()
+        .input("idInternacion", idInternacion)
+        .input("desde", desde)
+        .input("tamanio", paginacion.tamanio)
+        .query(`
+          SELECT
+            (SELECT COUNT(*) ${COMENTARIOS_DE_LA_INTERNACION}) AS total;
+
+          SELECT
+            c.id_coment AS idComentario,
+            rc.id_recorrido AS idRecorrido,
+            c.texto AS texto,
+            CONVERT(char(10), rc.fecha_recorrido, 23) AS fechaRecorrido,
+            CONVERT(char(8), rc.hora_recorrido, 108) AS horaRecorrido,
+            m.matricula AS matricula,
+            pe.nombre_persona AS nombre,
+            pe.apellido AS apellido
+          ${COMENTARIOS_DE_LA_INTERNACION}
+          ORDER BY rc.fecha_recorrido DESC, rc.hora_recorrido DESC, c.id_coment DESC
+          OFFSET @desde ROWS FETCH NEXT @tamanio ROWS ONLY;
+        `);
+
+      const total = Number((comentariosResult.recordsets[0][0] as { total: number | string }).total);
+      const filas = comentariosResult.recordsets[1] as Array<{
+        idComentario: number;
+        idRecorrido: number;
+        texto: string | null;
+        fechaRecorrido: string;
+        horaRecorrido: string;
+        matricula: number;
+        nombre: string;
+        apellido: string;
+      }>;
+
+      return {
+        internacion: {
+          idInternacion: internacion.idInternacion,
+          paciente: {
+            tipoDoc: internacion.tipoDoc,
+            nroDoc: internacion.nroDoc,
+            nombre: internacion.nombre,
+            apellido: internacion.apellido,
+          },
+          fechaInicio: internacion.fechaInicio,
+          fechaFin: internacion.fechaFin,
+          medicoPrincipal: internacion.matriculaPrincipal === null ? null : {
+            matricula: internacion.matriculaPrincipal,
+            nombre: internacion.nombrePrincipal,
+            apellido: internacion.apellidoPrincipal,
+          },
+        },
+        comentarios: {
+          elementos: filas.map((f) => ({
+            idComentario: f.idComentario,
+            idRecorrido: f.idRecorrido,
+            texto: f.texto,
+            fechaRecorrido: f.fechaRecorrido,
+            horaRecorrido: f.horaRecorrido,
+            medico: {
+              matricula: f.matricula,
+              nombre: f.nombre,
+              apellido: f.apellido,
+            },
+          })),
+          total,
+          pagina: paginacion.pagina,
+          tamanio: paginacion.tamanio,
+        },
+      };
     }),
   };
 }

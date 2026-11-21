@@ -29,11 +29,11 @@ Contrato acordado en [contratos-datos.md](contratos-datos.md): resumen por secto
 
 Leer disponibilidad desde `CAMA.estado_cama = 'Libre'`. Pendiente del equipo: garantizar y documentar su mantenimiento consistente. Si una consulta debe usar un procedimiento existente por requisito académico, proporcionar nombre, parámetros y salida; en caso contrario, se podrá implementar mediante SELECT parametrizado.
 
-## DB-03 — Comentarios (decisión resuelta; integración pendiente)
+## DB-03 — Comentarios (implementado; falta prueba con instancia)
 
-No hace falta confirmar nuevamente fecha y autor: se usarán los del recorrido. Una internación existente sin comentarios devuelve una página vacía; una inexistente devuelve 404. El médico principal puede ser NULL y no determina el autor. `texto` se mantiene nullable de acuerdo con el esquema disponible.
+No hace falta confirmar nuevamente fecha y autor: se usan los del recorrido. Una internación existente sin comentarios devuelve una página vacía; una inexistente devuelve 404. El médico principal puede ser NULL y no determina el autor. `texto` se mantiene nullable de acuerdo con el esquema disponible.
 
-El adaptador seguirá las relaciones y claves del modelo y devolverá el contrato de lectura documentado. No se requiere añadir claves inferidas por la aplicación.
+El adaptador SQL implementa el contrato: busca la internación y paciente, obtiene médico principal opcional, cuenta y pagina comentarios usando las relaciones `REGISTRA → COMENTARIO → RECORRIDO → MEDICO → PERSONA`. Ordena por fecha y hora del recorrido e idComentario descendentes, y parametriza id/paginación. Pendiente: probarlo contra una instancia SQL Server real.
 
 ## DB-04 — Correspondencia física de las decisiones (pendiente de verificación)
 
