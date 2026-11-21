@@ -55,8 +55,10 @@ Contrato de ejemplo a acordar: `idInternacion`, habitación/cama destino y fecha
 
 La aplicación no abrirá transacciones ni creará procedimientos para resolver esta dependencia.
 
-## DB-07 — Guardias, auditoría e identidad (pendiente)
+## DB-07 — Guardias, auditoría e identidad (guardias implementadas; auditoría pendiente)
 
-Definir cantidad de médicos por especialidad/turno, las tres franjas diarias, equidad, vacaciones, máximos, días consecutivos y cobertura imposible. Resolver la relación entre rondas recurrentes y turnos fechados. Entregar contratos para generar/confirmar propuestas mensuales y aclarar su persistencia.
+Se agregó `dbo.GenerarGuardiasMensuales` en `db/scripts/GenerarGuardiasMensuales.sql` y su verificación independiente en `db/scripts/ValidarGuardiasMensuales.sql`. El planificador crea las tres franjas diarias y asigna un médico por especialidad y franja, con habilitación, vacaciones, máximos mensuales, equidad heurística y prohibición de días consecutivos. Los supuestos y límites están en `docs/implementacion-asignacion-guardias.md`; el grupo debe confirmar que la cantidad exacta de médicos y los horarios sean los acordados.
+
+No se crean rondas ni puntos de control: resolver la relación entre rondas recurrentes y turnos fechados sigue pendiente. El procedimiento debe probarse contra SQL Server real.
 
 Para auditoría, entregar fuente consultable, campos, filtros, permisos y mecanismo verificable de identidad del usuario final. Falta definir autenticación y autorización de la aplicación antes de exponer datos clínicos en un despliegue real.
