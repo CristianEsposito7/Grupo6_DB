@@ -26,7 +26,7 @@ La configuración se administra desde localhost y se guarda en `.local/database.
 
 Los componentes consumen la API; el servicio depende del contrato `ConsultasHospital` de `lib/hospital/contracts.ts`. Implementar ese puerto en un adaptador SQL exclusivo de servidor y conectarlo en `lib/server/hospital.ts` permite incorporar las consultas sin cambiar las pantallas.
 
-La integración de las consultas del hospital todavía está pendiente. La configuración y su prueba de conexión ya están implementadas; el proveedor de camas/comentarios sigue devolviendo HTTP 503 y no consume todavía la configuración guardada. No devuelve datos de demostración. Las únicas implementaciones con datos de prueba se encuentran en los tests.
+La configuración y prueba de conexión, y el adaptador SQL de las consultas de lectura, están implementados. Q-01 consulta camas libres por sector; Q-02 invoca `dbo.detalle_camas_disponibles`; Q-03 consulta comentarios por internación con paginación. Falta verificar los resultados contra una instancia real de SQL Server. No se devuelven datos de demostración.
 
 API disponible:
 
