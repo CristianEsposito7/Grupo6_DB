@@ -1,0 +1,45 @@
+flowchart TB
+    Browser["Navegador"]
+
+    subgraph Next["Aplicación Next.js · app/"]
+        Pages["Páginas React<br/>Inicio · Habitaciones · Internaciones"]
+        Components["Componentes cliente<br/>consultas y formularios"]
+        Proxy["proxy.ts<br/>sesión y autorización"]
+        Routes["Route Handlers<br/>/api/sectores<br/>/api/internaciones"]
+        ConfigApi["API de configuración<br/>conexión SQL"]
+        Service["lib/hospital<br/>contratos · validación · paginación"]
+        Adapter["lib/server/hospital-sql.ts<br/>consultas SQL parametrizadas"]
+        Pool["lib/server/pool.ts<br/>pool mssql"]
+        ConnSettings["lib/connection<br/>validación y contratos"]
+        ConnStorage["lib/server/almacen-conexion.ts<br/>configuración local"]
+        Auth["lib/server/auth.ts · sesion.ts<br/>usuarios JSON · cookie firmada"]
+    end
+
+    subgraph Data["Datos y scripts · db/"]
+        SQL["SQL Server · Hospital<br/>tablas y restricciones"]
+        Procedures["Procedimientos e índices"]
+        Seed["Seed de datos<br/>(ejecución manual)"]
+    end
+
+    Users["app/data/usuarios.json"]
+    LocalConfig["Archivo local de configuración<br/>excluido de Git"]
+
+    Browser --> Pages
+    Pages --> Components
+    Browser --> Proxy
+    Proxy --> Routes
+    Proxy --> ConfigApi
+    Proxy --> Auth
+    Auth --> Users
+    Components -->|"fetch /api/*"| Routes
+    Routes --> Service
+    Service --> Adapter
+    Adapter --> Pool
+    Pool --> SQL
+    Adapter -. "usa dbo.detalle_camas_disponibles" .-> Procedures
+    ConfigApi --> ConnSettings
+    ConfigApi --> ConnStorage
+    ConnStorage --> LocalConfig
+    ConnStorage --> Pool
+    Seed -. "puebla" .-> SQL
+    Procedures --> SQL

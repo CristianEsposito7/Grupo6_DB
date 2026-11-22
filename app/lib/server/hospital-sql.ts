@@ -1,7 +1,7 @@
 import "server-only";
 import type { ConnectionPool } from "mssql";
 import type {
-  ConsultasHospital, DisponibilidadSector, InternacionResumen, Paginacion,
+  ConsultasHospital, DisponibilidadSector, InternacionResumen, Paciente, Paginacion,
 } from "../hospital/contracts";
 import { ErrorConexion } from "../connection/validation";
 import { ErrorHospital } from "../hospital/service";
@@ -85,6 +85,63 @@ export function crearAdaptadorSql(): ConsultasHospital {
                 cantidadCamasLibres: f.cantidadCamasLibres,
             }));
             }),
+
+    consultarPaciente: (tipoDoc, nroDoc) => conPool(async (pool) => {
+      const resultado = await pool.request()
+        .input("tipo_doc", tipoDoc)
+        .input("nro_doc", nroDoc)
+        .query<Paciente & {
+          idInternacion: number | null;
+          fechaInicioInternacion: string | null;
+          fechaFinInternacion: string | null;
+        }>(`
+          SELECT
+            pe.tipo_doc AS tipoDoc,
+            pe.nro_doc AS nroDoc,
+            pe.apellido,
+            pe.nombre_persona AS nombre,
+            CONVERT(char(10), pa.fecha_nacimiento, 23) AS fechaNacimiento,
+            pa.sexo,
+            pe.activo,
+            i.id_int AS idInternacion,
+            CONVERT(char(10), i.fecha_inicio_int, 23) AS fechaInicioInternacion,
+            CONVERT(char(10), i.fecha_fin_int, 23) AS fechaFinInternacion
+          FROM dbo.PACIENTE AS pa
+          INNER JOIN dbo.PERSONA AS pe
+            ON pe.tipo_doc = pa.tipo_doc
+           AND pe.nro_doc = pa.nro_doc
+          LEFT JOIN dbo.INTERNACION AS i
+            ON i.tipo_doc = pa.tipo_doc
+           AND i.nro_doc = pa.nro_doc
+          WHERE pa.tipo_doc = @tipo_doc
+            AND pa.nro_doc = @nro_doc
+          ORDER BY i.fecha_inicio_int DESC, i.id_int DESC;
+        `);
+
+      const primeraFila = resultado.recordset[0];
+      if (!primeraFila) return null;
+
+      return {
+        tipoDoc: primeraFila.tipoDoc,
+        nroDoc: primeraFila.nroDoc,
+        apellido: primeraFila.apellido,
+        nombre: primeraFila.nombre,
+        fechaNacimiento: primeraFila.fechaNacimiento,
+        sexo: primeraFila.sexo,
+        activo: primeraFila.activo,
+        internaciones: resultado.recordset.flatMap((fila) => {
+          if (fila.idInternacion === null) return [];
+          if (fila.fechaInicioInternacion === null) {
+            throw new Error("La internación no tiene fecha de inicio.");
+          }
+          return [{
+            idInternacion: fila.idInternacion,
+            fechaInicio: fila.fechaInicioInternacion,
+            fechaFin: fila.fechaFinInternacion,
+          }];
+        }),
+      };
+    }),
 
     // Q-02
         consultarCamasLibres: (idSector, paginacion) => conPool(async (pool) => {

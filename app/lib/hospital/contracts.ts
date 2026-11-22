@@ -6,6 +6,21 @@ export interface Documento {
   nroDoc: number;
 }
 
+export interface Paciente extends Documento {
+  apellido: string;
+  nombre: string;
+  fechaNacimiento: string;
+  sexo: "F" | "M";
+  activo: boolean;
+  internaciones: InternacionPaciente[];
+}
+
+export interface InternacionPaciente {
+  idInternacion: number;
+  fechaInicio: string;
+  fechaFin: string | null;
+}
+
 export interface Sector {
   idSector: number;
   nombreSector: string;
@@ -80,6 +95,7 @@ export interface ComentariosInternacion {
  */
 export interface ConsultasHospital {
   consultarDisponibilidad(): Promise<DisponibilidadSector[]>;
+  consultarPaciente(tipoDoc: string, nroDoc: number): Promise<Paciente | null>;
   consultarCamasLibres(idSector: number, paginacion: Paginacion): Promise<CamasSector | null>;
   consultarComentarios(idInternacion: number, paginacion: Paginacion): Promise<ComentariosInternacion | null>;
 }

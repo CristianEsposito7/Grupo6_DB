@@ -8,6 +8,7 @@ import { responder } from "../lib/server/http.ts";
 function origen(cambios: Partial<ConsultasHospital> = {}): ConsultasHospital {
   return {
     consultarDisponibilidad: async () => [],
+    consultarPaciente: async () => null,
     consultarCamasLibres: async () => null,
     consultarComentarios: async () => null,
     ...cambios,
@@ -45,6 +46,48 @@ test("API: valida identificador y paginación antes de invocar el adaptador", as
   }
   for (const valor of ["0", "-1", "101", "texto"]) {
     assert.throws(() => paginacion(new URLSearchParams({ tamanio: valor })), ErrorHospital);
+  }
+  assert.equal(llamadas, 0);
+});
+
+test("paciente: valida documento, consulta datos y responde 404 si no existe", async () => {
+  let llamada: [string, number] | null = null;
+  const consultas = crearConsultasHospital(origen({
+    consultarPaciente: async (tipoDoc, nroDoc) => {
+      llamada = [tipoDoc, nroDoc];
+      return {
+        tipoDoc, nroDoc, apellido: "Prueba", nombre: "Ana", fechaNacimiento: "2000-01-02", sexo: "F", activo: true,
+        internaciones: [
+          { idInternacion: 7, fechaInicio: "2026-01-01", fechaFin: null },
+          { idInternacion: 3, fechaInicio: "2025-01-01", fechaFin: "2025-01-10" },
+        ],
+      };
+    },
+  }));
+  const response = await responder(() => consultas.paciente(" DNI ", "12345678"));
+  assert.equal(response.status, 200);
+  assert.deepEqual(llamada, ["DNI", 12345678]);
+  assert.deepEqual((await response.json()).datos, {
+    tipoDoc: "DNI", nroDoc: 12345678, apellido: "Prueba", nombre: "Ana",
+    fechaNacimiento: "2000-01-02", sexo: "F", activo: true,
+    internaciones: [
+      { idInternacion: 7, fechaInicio: "2026-01-01", fechaFin: null },
+      { idInternacion: 3, fechaInicio: "2025-01-01", fechaFin: "2025-01-10" },
+    ],
+  });
+
+  const inexistente = crearConsultasHospital(origen());
+  assert.equal((await responder(() => inexistente.paciente("DNI", "12345678"))).status, 404);
+});
+
+test("paciente: rechaza tipo y número de documento inválidos antes de consultar", async () => {
+  let llamadas = 0;
+  const consultas = crearConsultasHospital(origen({ consultarPaciente: async () => { llamadas++; return null; } }));
+  for (const [tipo, numero] of [
+    ["", "12345678"], ["DOCUMENTO-LARGO", "12345678"], ["DNI", "999999"],
+    ["DNI", "100000000"], ["DNI", "1e6"], ["DNI", "texto"],
+  ]) {
+    assert.equal((await responder(() => consultas.paciente(tipo, numero))).status, 400);
   }
   assert.equal(llamadas, 0);
 });

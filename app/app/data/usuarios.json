@@ -1,5 +1,11 @@
 [
   {
+    "username":"miusuario",
+    "passwordHash":"$2b$12$JQ/8x2.jqknWbgMO11VYPemyZ66XvQGjzvmrMrw/cuu..YUZvFtdS",
+    "rol":"admin",
+    "activo":true
+  },
+  {
     "username": "admin",
     "passwordHash": "$2b$12$ZTbdKb8WV9nwW5sXB5OkIOwbAc7NThhEHuuDjp3J2ye.Or4DqMEPu",
     "rol": "admin",
