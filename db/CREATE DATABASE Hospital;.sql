@@ -146,7 +146,7 @@ CREATE TABLE HACE_GUARDIA_EN (
 CREATE TABLE RONDA (
     cod_ronda  INT     IDENTITY(0,1),
     id_turno   INT     NOT NULL,
-    dia_sem    CHAR(1) CHECK(dia_sem IN ('LU', 'MA', 'MI', 'JU', 'VI', 'SA', 'DO')), --mejor para no confundir M y m de Martes y miercoles
+    dia_sem    CHAR(2) CHECK(dia_sem IN ('LU', 'MA', 'MI', 'JU', 'VI', 'SA', 'DO')), --mejor para no confundir M y m de Martes y miercoles
     PRIMARY KEY (cod_ronda),
     FOREIGN KEY (id_turno) REFERENCES TURNO (id_turno) ON UPDATE CASCADE ON DELETE CASCADE,
 );
