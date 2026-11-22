@@ -24,7 +24,7 @@ BEGIN
     INNER JOIN INTERNACION AS i 
         ON i.tipo_doc = @tipo_doc AND i.nro_doc = @nro_doc
     INNER JOIN COMENTARIO AS c
-        ON c.id_comentario = r.id_coment
+        ON c.id_coment = r.id_coment
     INNER JOIN RECORRIDO AS rec 
         ON rec.id_recorrido = r.id_recorrido 
     INNER JOIN RONDA AS ro

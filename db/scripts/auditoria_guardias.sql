@@ -151,7 +151,7 @@ BEGIN
 
         FROM inserted i
         FULL OUTER JOIN deleted d ON d.id_turno=i.id_turno
-        WHERE d.id_turno IS NULL OR i.id_turno IS NULL OR d.fecha_turno<>i.fecha_turno OR d.fecha_inicio_turno<>i.fecha_inicio_turno OR d.hora_fin_turno<>i.hora_fin_turno;
+        WHERE d.id_turno IS NULL OR i.id_turno IS NULL OR d.fecha_turno<>i.fecha_turno OR d.hora_inicio_turno<>i.hora_inicio_turno OR d.hora_fin_turno<>i.hora_fin_turno;
 END;
 GO
 
