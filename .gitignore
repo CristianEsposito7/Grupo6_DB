@@ -39,6 +39,7 @@ yarn-error.log*
 /app/.env.*
 !/app/.env.example
 !/app/.env.*.example
+/app/.env.local
 
 # Vercel
 /app/.vercel/
@@ -81,3 +82,4 @@ __pycache__/
 *.temp
 *.swp
 *.swo
+node_modules

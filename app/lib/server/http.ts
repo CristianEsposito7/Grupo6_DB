@@ -7,6 +7,7 @@ export async function responder<T>(consulta: () => Promise<T>): Promise<Response
     return Response.json({ ok: true, datos: await consulta() } satisfies RespuestaApi<T>, { headers });
   } catch (error) {
     const conocido = error instanceof ErrorHospital;
+    if (!conocido) console.error("Error interno al responder una consulta:", error);
     const codigo = conocido ? error.codigo : "INTERNO";
     const status = { VALIDACION: 400, NO_ENCONTRADO: 404, NO_DISPONIBLE: 503, INTERNO: 500 }[codigo];
     const mensaje = conocido ? error.message : "No se pudo completar la consulta. Intentá nuevamente más tarde.";

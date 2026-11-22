@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { CamasSector, ComentariosInternacion, DisponibilidadSector, RespuestaApi } from "@/lib/hospital/contracts";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { CamasSector, ComentariosInternacion, DisponibilidadSector, Paciente, RespuestaApi } from "@/lib/hospital/contracts";
 
 type Estado<T> = { tipo: "inicial" } | { tipo: "cargando" } | { tipo: "error"; mensaje: string } | { tipo: "datos"; datos: T };
 
@@ -73,6 +73,73 @@ export function ConsultaCamas() {
         </tbody></table></div>}
         <Paginador {...detalle.estado.datos.camas} cambiar={(pagina) => consultarSector(sectorSeleccionado, pagina)} />
       </>}
+    </section>}
+  </>;
+}
+
+export function ConsultaPaciente() {
+  const consulta = useConsulta<Paciente>();
+  const [tipoDoc, setTipoDoc] = useState("DNI");
+  const [nroDoc, setNroDoc] = useState("");
+
+  function buscar(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const params = new URLSearchParams({ tipoDoc, nroDoc });
+    void consulta.consultar(`/api/pacientes/particular?${params.toString()}`);
+  }
+
+  return <>
+    <section className="panel" aria-labelledby="buscar-paciente-title">
+      <h2 id="buscar-paciente-title">Buscar paciente</h2>
+      <form className="query-form" onSubmit={buscar}>
+        <div>
+          <label htmlFor="tipo-documento">Tipo de documento</label>
+          <input id="tipo-documento" type="text" maxLength={10} required value={tipoDoc} onChange={(event) => setTipoDoc(event.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="numero-documento">Número de documento</label>
+          <input id="numero-documento" type="number" min={1_000_000} max={99_999_999} step="1" required value={nroDoc} onChange={(event) => setNroDoc(event.target.value)} />
+          <p className="help">Ingresá el tipo y número de documento del paciente.</p>
+        </div>
+        <button disabled={consulta.estado.tipo === "cargando"}>Consultar paciente</button>
+      </form>
+      <EstadoConsulta estado={consulta.estado} />
+    </section>
+    {consulta.estado.tipo === "datos" && <section className="panel" aria-labelledby="datos-paciente-title">
+      <div className="panel-heading">
+        <div>
+          <p className="eyebrow">Paciente · {consulta.estado.datos.tipoDoc} {consulta.estado.datos.nroDoc}</p>
+          <h2 id="datos-paciente-title">{consulta.estado.datos.apellido}, {consulta.estado.datos.nombre}</h2>
+        </div>
+        <span className="badge">{consulta.estado.datos.activo ? "Persona activa" : "Persona inactiva"}</span>
+      </div>
+      <dl className="patient-details">
+        <div><dt>Fecha de nacimiento</dt><dd><time dateTime={consulta.estado.datos.fechaNacimiento}>{consulta.estado.datos.fechaNacimiento.split("-").reverse().join("/")}</time></dd></div>
+        <div><dt>Sexo</dt><dd>{consulta.estado.datos.sexo}</dd></div>
+        <div>
+          <dt>Estado de internación</dt>
+          <dd>
+            {consulta.estado.datos.internaciones.some((internacion) => internacion.fechaFin === null)
+              ? "Internado actualmente"
+              : "No está internado actualmente"}
+          </dd>
+        </div>
+      </dl>
+      <h3 className="mt-6 font-semibold">Internaciones</h3>
+      {consulta.estado.datos.internaciones.length === 0
+        ? <p className="notice">Este paciente no registra internaciones.</p>
+        : <div className="table-wrap"><table>
+          <caption className="sr-only">Internaciones del paciente</caption>
+          <thead><tr><th>Número de internación</th><th>Ingreso</th><th>Egreso</th><th>Estado</th></tr></thead>
+          <tbody>{consulta.estado.datos.internaciones.map((internacion) => (
+            <tr key={internacion.idInternacion}>
+              <td>#{internacion.idInternacion}</td>
+              <td><time dateTime={internacion.fechaInicio}>{internacion.fechaInicio.split("-").reverse().join("/")}</time></td>
+              <td>{internacion.fechaFin ? <time dateTime={internacion.fechaFin}>{internacion.fechaFin.split("-").reverse().join("/")}</time> : "—"}</td>
+              <td>{internacion.fechaFin === null ? "Abierta" : "Finalizada"}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>}
     </section>}
   </>;
 }

@@ -1,4 +1,4 @@
-import type { ConsultasHospital, Paginacion, CodigoError } from "./contracts.ts";
+import type { ConsultasHospital, Paciente, Paginacion, CodigoError } from "./contracts.ts";
 
 export class ErrorHospital extends Error {
   readonly codigo: CodigoError;
@@ -27,6 +27,18 @@ export function paginacion(params: URLSearchParams): Paginacion {
 export function crearConsultasHospital(origen: ConsultasHospital) {
   return {
     disponibilidad: () => origen.consultarDisponibilidad(),
+    async paciente(tipoDoc: string | null, nroDoc: string | null): Promise<Paciente> {
+      const tipo = tipoDoc?.trim() ?? "";
+      if (tipo.length === 0 || tipo.length > 10) {
+        throw new ErrorHospital("VALIDACION", "El tipo de documento debe tener entre 1 y 10 caracteres.");
+      }
+      const numero = entero(nroDoc ?? "", "El número de documento", 1_000_000, 99_999_999);
+      const resultado = await origen.consultarPaciente(tipo, numero);
+      if (resultado === null) {
+        throw new ErrorHospital("NO_ENCONTRADO", "No se encontró un paciente con ese tipo y número de documento en la base conectada.");
+      }
+      return resultado;
+    },
     async camasLibres(id: string, params: URLSearchParams) {
       const idSector = entero(id, "El sector", 0, 255);
       const pagina = paginacion(params);
