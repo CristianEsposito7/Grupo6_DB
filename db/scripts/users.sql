@@ -1,5 +1,14 @@
 
-SET QUOTED_IDENTIFIER ON;  -- necesario para el índice filtrado
+USE Hospital;
+GO
+-- Opciones requeridas por el índice filtrado en ambas familias de controladores.
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET NUMERIC_ROUNDABORT OFF;
 GO
 
 IF OBJECT_ID(N'dbo.USUARIO', N'U') IS NULL

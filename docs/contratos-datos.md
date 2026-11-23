@@ -41,9 +41,15 @@ Error: `{ "ok": false, "error": { "codigo": "NO_DISPONIBLE", "mensaje": "..." } 
 
 Validación inválida genera 400 antes de invocar el adaptador. Entidad inexistente genera 404. Dependencia no conectada genera 503. Un error inesperado produce 500 con mensaje genérico. La ausencia de resultados produce 200, nunca 503. El adaptador deberá traducir fallos de conectividad a errores de aplicación seguros, sin incluir mensajes SQL crudos.
 
-## Escrituras posteriores
+## Operaciones integradas
 
-Se incorporarán puertos específicos según los formularios del plan; este primer contrato solo expone lecturas. Las escrituras necesarias ya están autorizadas por el usuario, pero aún no están implementadas. Cada contrato deberá definir datos requeridos, respuesta y conflictos, conservando las claves del modelo.
+El login del commit 57b9977 consulta dbo.USUARIO y verifica bcrypt. La sesión firmada incluye username, rol y documento opcional. Cada escritura autorizada crea un repositorio ligado a esa sesión; el autor de auditoría se parametriza desde el username verificado, nunca desde el cuerpo ni desde headers elegidos por el cliente. Contexto SQL y procedimiento se ejecutan en un único batch, con limpieza en éxito/error y descarte del pool si hay cancelación o fallo de conexión.
+
+Las lecturas de guardias y comentarios usan dbo.vw_guardias y dbo.vw_comentarios_visitas_medicas de db/scripts/views. dbo.vw_auditoria_guardias consulta exclusivamente AUDITORIA_GUARDIAS y expone fecha_hora, usuario, equipo, clave, valores_anteriores/nuevos y las identidades interpretadas de la clave. Conserva registros aunque las referencias de médico o turno se hayan eliminado.
+
+Desde 2026-11-22, `app/lib/operaciones/model.ts` define Ingreso, Traslado, Movimiento, Generacion, Guardia, ResumenGuardia, PacienteVista y DetalleInternacion. `app/lib/operaciones/repositorio.ts` separa los contratos de las sentencias SQL y de los procedimientos. Los movimientos devuelven `{ idInternacion, operacion }` después del COMMIT del procedimiento. El generador recibe `{ anio, mes, reemplazar }` y devuelve `{ detalle, resumen }`; reemplazar es booleano y su valor predeterminado es false.
+
+Las escrituras requieren rol administrador y solicitudes del mismo origen. Los errores distinguen validación (400), falta de sesión (401), permisos (403), ausencia (404), conflicto de negocio (409), integración/conexión no disponible (503) y error interno (500). Ante una pérdida de conexión durante una escritura, consultar el estado antes de reintentar. Las rutas y las diferencias pendientes están en [solicitudes-db.md](solicitudes-db.md).
 
 Las reglas ya implementadas en `app/lib/hospital/rules.ts` incluyen sector obligatorio, habitación/cama positivas, vacaciones desde cero, matrícula opcional, días de dos letras y turnos con horas diferentes que pueden cruzar medianoche. No sustituyen constraints ni procedimientos transaccionales del equipo.
 

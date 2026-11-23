@@ -65,5 +65,10 @@ select { display: block; background: white; padding: 10px 12px; border: 1px soli
 .connection-actions { display: flex; gap: 14px; flex-wrap: wrap; }
 .notice.success { background: #e4f4ee; color: #20684b; }
 .connection-footnote { margin-top: 22px; }
+.movement-fields { margin: 24px 0; }
+.movement-dialog { border: 1px solid #a5babe; border-radius: 12px; padding: 28px; max-width: min(500px, 90vw); margin: auto; }
+.movement-dialog::backdrop { background: #172d3570; }
+td small { display: block; color: #526970; font-size: 12px; }
+caption { text-align: left; font-weight: 600; padding: 10px 0; }
 @media (max-width: 700px) { .connection-grid { grid-template-columns: 1fr; } nav { flex-wrap: wrap; } }
 @media (max-width: 700px) { .header-inner { padding: 18px 20px; flex-wrap: wrap; } nav { gap: 20px; } .workspace { padding: 32px 20px 55px; } .module-grid { grid-template-columns: 1fr; } .module-card, .panel { padding: 22px; } .panel-heading, .query-form { align-items: stretch; flex-direction: column; } .query-form button { margin-top: 0; } input { width: 100%; } }

@@ -5,6 +5,8 @@ export type Rol = "admin" | "medico" | "paciente";
 export interface Sesion {
   username: string;
   rol: Rol;
+  tipoDoc?: string;
+  nroDoc?: string;
 }
 
 export const COOKIE_SESION = "sesion";
@@ -23,7 +25,7 @@ function clave(): Uint8Array {
 }
 
 export async function crearToken(sesion: Sesion): Promise<string> {
-  return new SignJWT({ rol: sesion.rol })
+  return new SignJWT({ rol: sesion.rol, tipoDoc: sesion.tipoDoc, nroDoc: sesion.nroDoc })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(sesion.username)
     .setIssuedAt()
@@ -39,8 +41,12 @@ export async function leerToken(
   try {
     const { payload } = await jwtVerify(token, k, { algorithms: ["HS256"] });
     const rol = payload.rol as Rol;
-    if (!payload.sub || !ROLES.includes(rol)) return null;
-    return { username: payload.sub, rol };
+    if (!payload.sub || payload.sub.length > 50 || !ROLES.includes(rol)) return null;
+    const { tipoDoc, nroDoc } = payload;
+    if (tipoDoc !== undefined || nroDoc !== undefined) {
+      if (typeof tipoDoc !== "string" || !tipoDoc.trim() || tipoDoc.length > 10 || typeof nroDoc !== "string" || !/^\d{7,8}$/.test(nroDoc)) return null;
+    }
+    return { username: payload.sub, rol, ...(typeof tipoDoc === "string" && typeof nroDoc === "string" ? { tipoDoc, nroDoc } : {}) };
   } catch {
     return null; // firma inválida o token vencido
   }

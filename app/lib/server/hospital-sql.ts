@@ -1,15 +1,16 @@
 import "server-only";
 import type { ConnectionPool } from "mssql";
 import type {
-  ConsultasHospital, DisponibilidadSector, InternacionResumen, Paciente, Paginacion,
+  ConsultasHospital, DisponibilidadSector, Paciente, Paginacion,
 } from "../hospital/contracts";
 import { ErrorConexion } from "../connection/validation";
 import { ErrorHospital } from "../hospital/service";
+import { errorOperacion } from "../operaciones/model";
 import { ErrorSinConfiguracion, obtenerPool, reiniciarPool } from "./pool";
 
 const CODIGOS_CONEXION = new Set([
   "ELOGIN", "ESOCKET", "ETIMEOUT", "EINSTLOOKUP", "ECONNCLOSED",
-  "ENOTOPEN", "ECONNRESET", "ECONNREFUSED", "ENOTFOUND",
+  "ENOTOPEN", "ECONNRESET", "ECONNREFUSED", "ENOTFOUND", "ECANCEL",
 ]);
 
 function esFalloDeConexion(e: unknown): boolean {
@@ -18,7 +19,7 @@ function esFalloDeConexion(e: unknown): boolean {
   return err.name === "ConnectionError" || (!!err.code && CODIGOS_CONEXION.has(err.code));
 }
 
-async function conPool<T>(fn: (pool: ConnectionPool) => Promise<T>): Promise<T> {
+export async function conPool<T>(fn: (pool: ConnectionPool) => Promise<T>): Promise<T> {
   try {
     return await fn(await obtenerPool());
   } catch (e) {
@@ -27,25 +28,15 @@ async function conPool<T>(fn: (pool: ConnectionPool) => Promise<T>): Promise<T> 
       if (!(e instanceof ErrorSinConfiguracion)) void reiniciarPool();
       throw new ErrorHospital("NO_DISPONIBLE", "No se pudo acceder a la base de datos.");
     }
-    throw e; // error de consulta: el servicio lo convierte en INTERNO, sin exponer SQL
+    throw errorOperacion(e);
   }
 }
 
 const desplazamiento = ({ pagina, tamanio }: Paginacion) => (pagina - 1) * tamanio;
 
-// El mismo FROM/WHERE sirve para contar y para paginar: el total siempre coincide.
-const CAMAS_LIBRES_DEL_SECTOR = `
-  FROM CAMA c
-  JOIN HABITACION h ON h.nro_habitacion = c.nro_habitacion
-  WHERE h.id_sector = @idSector AND c.estado_cama = 'Libre'`;
-
 const COMENTARIOS_DE_LA_INTERNACION = `
-  FROM REGISTRA rg
-  JOIN COMENTARIO c  ON c.id_coment = rg.id_coment
-  JOIN RECORRIDO rc  ON rc.id_recorrido = rg.id_recorrido
-  JOIN MEDICO m      ON m.matricula = rc.matricula
-  JOIN PERSONA pe    ON pe.tipo_doc = m.tipo_doc AND pe.nro_doc = m.nro_doc
-  WHERE rg.id_int = @idInternacion`;
+  FROM dbo.vw_comentarios_visitas_medicas v
+  WHERE v.id_int = @idInternacion`;
 
 interface FilaInternacion {
   idInternacion: number;
@@ -68,13 +59,11 @@ export function crearAdaptadorSql(): ConsultasHospital {
                 SELECT
                 S.id_sector AS idSector,
                 S.nombre_sector AS nombreSector,
-                COUNT(*) AS cantidadCamasLibres
-                FROM CAMA AS C
-                INNER JOIN HABITACION AS H
-                ON C.nro_habitacion = H.nro_habitacion
-                INNER JOIN SECTOR AS S
-                ON H.id_sector = S.id_sector
-                WHERE C.estado_cama = 'Libre'
+                COUNT(C.nro_cama) AS cantidadCamasLibres
+                FROM SECTOR AS S
+                LEFT JOIN HABITACION AS H ON H.id_sector = S.id_sector
+                LEFT JOIN CAMA AS C ON C.nro_habitacion = H.nro_habitacion
+                  AND C.estado_cama = 'Libre'
                 GROUP BY S.id_sector, S.nombre_sector
                 ORDER BY S.id_sector;
             `);
@@ -96,21 +85,18 @@ export function crearAdaptadorSql(): ConsultasHospital {
           fechaFinInternacion: string | null;
         }>(`
           SELECT
-            pe.tipo_doc AS tipoDoc,
-            pe.nro_doc AS nroDoc,
-            pe.apellido,
-            pe.nombre_persona AS nombre,
+            pa.tipo_doc AS tipoDoc,
+            pa.nro_doc AS nroDoc,
+            pa.apellido,
+            pa.nombre_persona AS nombre,
             CONVERT(char(10), pa.fecha_nacimiento, 23) AS fechaNacimiento,
             pa.sexo,
-            pe.activo,
+            pa.activo,
             i.id_int AS idInternacion,
             CONVERT(char(10), i.fecha_inicio_int, 23) AS fechaInicioInternacion,
             CONVERT(char(10), i.fecha_fin_int, 23) AS fechaFinInternacion
-          FROM dbo.PACIENTE AS pa
-          INNER JOIN dbo.PERSONA AS pe
-            ON pe.tipo_doc = pa.tipo_doc
-           AND pe.nro_doc = pa.nro_doc
-          LEFT JOIN dbo.INTERNACION AS i
+          FROM dbo.PacienteParticular(@tipo_doc, @nro_doc) AS pa
+          LEFT JOIN dbo.VistaDetalleInternacionesPaciente AS i
             ON i.tipo_doc = pa.tipo_doc
            AND i.nro_doc = pa.nro_doc
           WHERE pa.tipo_doc = @tipo_doc
@@ -227,21 +213,22 @@ export function crearAdaptadorSql(): ConsultasHospital {
             (SELECT COUNT(*) ${COMENTARIOS_DE_LA_INTERNACION}) AS total;
 
           SELECT
-            c.id_coment AS idComentario,
-            rc.id_recorrido AS idRecorrido,
-            c.texto AS texto,
-            CONVERT(char(10), rc.fecha_recorrido, 23) AS fechaRecorrido,
-            CONVERT(char(8), rc.hora_recorrido, 108) AS horaRecorrido,
-            m.matricula AS matricula,
-            pe.nombre_persona AS nombre,
-            pe.apellido AS apellido
+            v.id_coment AS idComentario,
+            v.id_recorrido AS idRecorrido,
+            v.comentario AS texto,
+            CONVERT(char(10), v.fecha_recorrido, 23) AS fechaRecorrido,
+            CONVERT(char(8), v.hora_recorrido, 108) AS horaRecorrido,
+            v.matricula AS matricula,
+            v.nombre_medico AS nombre,
+            v.apellido_medico AS apellido
           ${COMENTARIOS_DE_LA_INTERNACION}
-          ORDER BY rc.fecha_recorrido DESC, rc.hora_recorrido DESC, c.id_coment DESC
+          ORDER BY v.fecha_recorrido DESC, v.hora_recorrido DESC, v.id_coment DESC
           OFFSET @desde ROWS FETCH NEXT @tamanio ROWS ONLY;
         `);
 
-      const total = Number((comentariosResult.recordsets[0][0] as { total: number | string }).total);
-      const filas = comentariosResult.recordsets[1] as Array<{
+      const conjuntos = comentariosResult.recordsets as unknown as Record<string, unknown>[][];
+      const total = Number(conjuntos[0][0].total);
+      const filas = conjuntos[1] as Array<{
         idComentario: number;
         idRecorrido: number;
         texto: string | null;

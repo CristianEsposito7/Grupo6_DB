@@ -1,3 +1,7 @@
+﻿Actualización de usuarios y auditoría 2026-11-22: el commit 57b9977 de angelinagb ya está en main y su tabla USUARIO/seeds están aplicados. views se trasladó a db/scripts/views; las tres vistas están instaladas y se eliminó el log alternativo. La auditoría canónica registra el username del login web mediante contexto SQL fijado y limpiado en la misma conexión; sin sesión web registra el login SQL. Ver app/README.md y solicitudes-db.md. No se agregó pantalla de auditoría.
+
+Actualización vigente 2026-11-22: guardias mensuales, ingreso/traslado/egreso y vistas de pacientes están integrados y probados en Hospital local. Se instalaron los cinco índices y la migración aditiva de activo. Las transacciones pertenecen a los procedimientos SQL; la aplicación solo los invoca. Ver [correcciones e inconsistencias pendientes](solicitudes-db.md). Las afirmaciones anteriores que indican que estas funciones faltan quedan como antecedentes.
+
 # Estado de implementación de la aplicación
 
 Actualizado: 2026-11-03. Diagnóstico inicial: 2026-10-31.

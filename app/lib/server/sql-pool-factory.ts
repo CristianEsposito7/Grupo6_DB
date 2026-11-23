@@ -1,7 +1,7 @@
 import "server-only";
 import type { config as SqlConfig, ConnectionPool } from "mssql";
 import type { ConexionGuardada } from "../connection/contracts";
-import { ErrorConexion } from "../connection/validation";
+import { ErrorConexion } from "../connection/validation.ts";
 
 export interface PerfilPool {
   max: number;
@@ -13,7 +13,7 @@ export interface PerfilPool {
 export async function crearPoolSql(config: ConexionGuardada, perfil: PerfilPool): Promise<ConnectionPool> {
   let driver: typeof import("mssql");
   try {
-    driver = config.autenticacion === "windows" ? (await import("mssql/msnodesqlv8")).default : (await import("mssql")).default;
+    driver = config.autenticacion === "windows" ? (await import("mssql/msnodesqlv8.js")).default : (await import("mssql")).default;
   } catch {
     throw new ErrorConexion("No se pudo cargar el controlador de conexión. Para Windows se requieren msnodesqlv8 y un controlador ODBC de SQL Server.", 503);
   }

@@ -1,4 +1,4 @@
-# Implementación: asignación mensual de guardias
+﻿# Implementación: asignación mensual de guardias
 
 ## Objetos entregados
 
@@ -33,12 +33,12 @@ El segundo script de validación debe configurarse con el mismo año y mes y eje
 6. `MEDICO.max_guardias` se interpreta como máximo de guardias del mes, global entre especialidades. Si es `NULL`, no aplica máximo.
 7. La equidad se intenta mediante un algoritmo greedy: primero el turno con menos candidatos; para el médico, prioriza a quien no estará disponible al día siguiente, luego menor proporción de guardias/capacidad en la especialidad, menor total mensual, menor disponibilidad y desempate rotativo determinista. También realiza chequeos previos de cobertura diaria, días adyacentes y capacidad mensual agregada.
 8. Se crea el calendario de `TURNO` que falte. Si existen turnos con horarios distintos, o duplicados para una fecha/franja, se aborta.
-9. La generación se hace dentro de una transacción, con bloqueo de aplicación por mes y `XACT_ABORT`; cualquier cobertura imposible revierte también los turnos creados.
+9. La generación se hace dentro de una transacción, con bloqueo de aplicación global para coordinar meses vecinos y `XACT_ABORT`; cualquier cobertura imposible revierte también los turnos creados.
 10. No se crean `RONDA` ni puntos de control. La relación entre ronda recurrente y turno fechado continúa pendiente de definición y el DDL principal presenta diferencias de longitud en `RONDA.dia_sem`.
 
 ## Limitaciones conocidas
 
-El planificador es una heurística, no un solver completo: si se queda sin candidatos, revierte y reporta cobertura imposible, pero puede rechazar una distribución que sería posible con otra combinación de decisiones. No se puede afirmar optimalidad matemática de la equidad. Tampoco se probaron los scripts contra una instancia real de SQL Server en este entorno.
+El planificador es una heurística, no un solver completo: si se queda sin candidatos, revierte y reporta cobertura imposible, pero puede rechazar una distribución que sería posible con otra combinación de decisiones. No se puede afirmar optimalidad matemática de la equidad. La integración se probó en Hospital local el 2026-11-22 con fixtures reversibles: febrero bisiesto de 29 días, cobertura por especialidad, ausencia de guardias consecutivas y reemplazo. La interfaz y los contratos están documentados en solicitudes-db.md.
 
 ## Casos de prueba recomendados
 

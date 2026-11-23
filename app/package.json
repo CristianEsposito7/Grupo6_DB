@@ -7,7 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test tests/*.test.ts"
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "db:aplicar": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/aplicar-sql.ps1",
+    "db:verificar": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/aplicar-sql.ps1 -Verificar",
+    "test:sql": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/aplicar-sql.ps1 -Verificar -Probar",
+    "test:operaciones": "node --conditions=react-server --experimental-strip-types scripts/probar-operaciones.mjs --base-local-pruebas",
+    "test:auditoria": "node --conditions=react-server --experimental-strip-types scripts/probar-auditoria.mjs --base-local-pruebas"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -15,7 +20,8 @@
     "mssql": "^12.7.13",
     "next": "16.4.3",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

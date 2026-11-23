@@ -1,4 +1,5 @@
 import { ConsultaPaciente } from "@/components/queries";
+import { VistasPacientes } from "@/components/operaciones";
 
 export default function Pacientes() {
   return <>
@@ -8,5 +9,6 @@ export default function Pacientes() {
       <p>Buscá los datos de un paciente por tipo y número de documento.</p>
     </header>
     <ConsultaPaciente />
+    <VistasPacientes />
   </>;
 }
