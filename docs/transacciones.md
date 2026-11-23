@@ -1,3 +1,5 @@
+﻿Actualización vigente 2026-11-22: guardias mensuales, ingreso/traslado/egreso y vistas de pacientes están integrados y probados en Hospital local. Se instalaron los cinco índices y la migración aditiva de activo. Las transacciones pertenecen a los procedimientos SQL; la aplicación solo los invoca. Ver [correcciones e inconsistencias pendientes](solicitudes-db.md). Las afirmaciones anteriores que indican que estas funciones faltan quedan como antecedentes.
+
 Se debe implementar procedimientos almacenados transaccionales para:
 
 1. Ingreso de un paciente

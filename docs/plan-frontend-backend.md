@@ -1,3 +1,5 @@
+﻿Actualización vigente 2026-11-22: guardias mensuales, ingreso/traslado/egreso y vistas de pacientes están integrados y probados en Hospital local. Se instalaron los cinco índices y la migración aditiva de activo. Las transacciones pertenecen a los procedimientos SQL; la aplicación solo los invoca. Ver [correcciones e inconsistencias pendientes](solicitudes-db.md). Las afirmaciones anteriores que indican que estas funciones faltan quedan como antecedentes.
+
 # Plan de frontend y backend
 
 Actualizado: 2026-11-03. Las decisiones del usuario autorizan avanzar con el frontend y las operaciones necesarias para este plan. El punto de confirmación del diagnóstico inicial queda superado para este alcance.

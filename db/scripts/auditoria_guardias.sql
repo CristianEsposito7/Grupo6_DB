@@ -1,7 +1,7 @@
 
 -- Auditoria de usuarios que modifican datos que afectan la asignación de guardias.
 -- Tablas auditadas:
---          MEDICO(max_guaridas)
+--          MEDICO(max_guardias)
 --          SE_ESPECIALIZA(hace_guardia)
 --          PERIODO_DE_VACACIONES
 --          TURNO
@@ -12,23 +12,46 @@
 -- ===================================================
 USE Hospital;
 GO
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
 
 --1. Tabla de auditoria
-CREATE TABLE AUDITORIA_GUARDIAS(
+IF OBJECT_ID(N'dbo.AUDITORIA_GUARDIAS', N'U') IS NULL
+BEGIN
+CREATE TABLE dbo.AUDITORIA_GUARDIAS(
     id_auditoria INT IDENTITY(1,1) NOT NULL,
     tabla_afectada VARCHAR(30) NOT NULL,
     operacion CHAR(1) NOT NULL CHECK(operacion IN('I','U','D')),
     clave VARCHAR(100) NOT NULL,
     valores_anteriores VARCHAR(200) NULL, --null en los insert
     valores_nuevos VARCHAR(200) NULL, --null en los delete
-    usuario VARCHAR(100) NOT NULL DEFAULT SUSER_NAME(),
+    usuario NVARCHAR(128) NOT NULL,
     equipo VARCHAR(100) NULL DEFAULT HOST_NAME(),
     fecha_hora DATETIME2(0) NOT NULL DEFAULT SYSDATETIME(),
     CONSTRAINT PK_AUDITORIA_GUARDIAS PRIMARY KEY (id_auditoria)
 );
+END;
+
+-- La aplicación fija usuario_web desde la sesión firmada, en el mismo batch
+-- que realiza el cambio. SSMS y procesos sin sesión web conservan el login SQL.
+-- Migración reejecutable: preservar todas las filas de una instalación anterior.
+DECLARE @DefaultUsuario SYSNAME;
+SELECT @DefaultUsuario = dc.name
+FROM sys.default_constraints dc
+JOIN sys.columns c ON c.object_id = dc.parent_object_id AND c.column_id = dc.parent_column_id
+WHERE dc.parent_object_id = OBJECT_ID(N'dbo.AUDITORIA_GUARDIAS') AND c.name = N'usuario';
+IF @DefaultUsuario IS NOT NULL
+BEGIN
+    DECLARE @SqlDefault NVARCHAR(MAX) = N'ALTER TABLE dbo.AUDITORIA_GUARDIAS DROP CONSTRAINT ' + QUOTENAME(@DefaultUsuario);
+    EXEC sys.sp_executesql @SqlDefault;
+END;
+ALTER TABLE dbo.AUDITORIA_GUARDIAS ALTER COLUMN usuario NVARCHAR(128) NOT NULL;
+ALTER TABLE dbo.AUDITORIA_GUARDIAS ADD CONSTRAINT DF_AUDITORIA_GUARDIAS_usuario
+    DEFAULT (COALESCE(CONVERT(NVARCHAR(128), SESSION_CONTEXT(N'usuario_web')), SUSER_SNAME())) FOR usuario;
 GO
 
-CREATE OR ALTER TRIGGER trg_aud_proteger ON AUDITORIA_GUARDIAS
+CREATE OR ALTER TRIGGER dbo.trg_aud_proteger ON dbo.AUDITORIA_GUARDIAS
 INSTEAD OF UPDATE, DELETE
 AS
 BEGIN
@@ -38,12 +61,12 @@ END;
 GO
 
 --2. MEDICO: solo registro cambios del atributo max_guardias
-CREATE OR ALTER TRIGGER trg_aud_medico ON MEDICO
+CREATE OR ALTER TRIGGER dbo.trg_aud_medico ON dbo.MEDICO
 AFTER INSERT, UPDATE, DELETE
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO AUDITORIA_GUARDIAS(tabla_afectada, operacion, clave, valores_anteriores, valores_nuevos)
+    INSERT INTO dbo.AUDITORIA_GUARDIAS(tabla_afectada, operacion, clave, valores_anteriores, valores_nuevos)
     SELECT 'MEDICO',
         CASE 
             WHEN d.matricula IS NULL THEN 'I' 
@@ -53,29 +76,31 @@ BEGIN
         CONCAT ('matricula=', COALESCE(i.matricula, d.matricula)),
         CASE 
             WHEN d.matricula IS NULL THEN NULL 
-            ELSE CONCAT('max_guardias=', d.max_guardias) 
+            ELSE CONCAT('max_guardias=', COALESCE(CONVERT(VARCHAR(3), d.max_guardias), 'NULL'))
         END,
         CASE 
             WHEN i.matricula IS NULL THEN NULL 
-            ELSE CONCAT('max_guardias=',i.max_guardias) 
+            ELSE CONCAT('max_guardias=', COALESCE(CONVERT(VARCHAR(3), i.max_guardias), 'NULL'))
         END
 
         FROM inserted i
         FULL OUTER JOIN deleted d ON d.matricula=i.matricula
         WHERE d.matricula IS NULL 
             OR i.matricula IS NULL 
-            OR (d.max_guardias <> i.max_guardias);
+            OR (d.max_guardias <> i.max_guardias)
+            OR (d.max_guardias IS NULL AND i.max_guardias IS NOT NULL)
+            OR (d.max_guardias IS NOT NULL AND i.max_guardias IS NULL);
 END;
 GO
 
 
 --3. SE_ESPECIALIZA: solo para hace_guardia
-CREATE OR ALTER TRIGGER trg_aud_se_especializa ON SE_ESPECIALIZA
+CREATE OR ALTER TRIGGER dbo.trg_aud_se_especializa ON dbo.SE_ESPECIALIZA
 AFTER INSERT, UPDATE, DELETE
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO AUDITORIA_GUARDIAS(tabla_afectada, operacion, clave, valores_anteriores, valores_nuevos)
+    INSERT INTO dbo.AUDITORIA_GUARDIAS(tabla_afectada, operacion, clave, valores_anteriores, valores_nuevos)
     SELECT 'SE_ESPECIALIZA',
         CASE 
             WHEN d.matricula IS NULL THEN 'I' 
@@ -99,12 +124,12 @@ END;
 GO 
 
 --4. PERIODO_DE_VACACIONES
-CREATE OR ALTER TRIGGER trg_aud_vacaciones ON PERIODO_DE_VACACIONES
+CREATE OR ALTER TRIGGER dbo.trg_aud_vacaciones ON dbo.PERIODO_DE_VACACIONES
 AFTER INSERT, UPDATE, DELETE
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO AUDITORIA_GUARDIAS (tabla_afectada, operacion, clave, valores_anteriores, valores_nuevos)
+    INSERT INTO dbo.AUDITORIA_GUARDIAS (tabla_afectada, operacion, clave, valores_anteriores, valores_nuevos)
     SELECT 'PERIODO_DE_VACACIONES',
         CASE 
             WHEN d.matricula IS NULL THEN 'I' 
@@ -129,12 +154,12 @@ GO
 
 
 --5. TURNO
-CREATE OR ALTER TRIGGER trg_aud_turno ON TURNO
+CREATE OR ALTER TRIGGER dbo.trg_aud_turno ON dbo.TURNO
 AFTER INSERT, UPDATE, DELETE
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO AUDITORIA_GUARDIAS (tabla_afectada, operacion, clave, valores_anteriores, valores_nuevos)
+    INSERT INTO dbo.AUDITORIA_GUARDIAS (tabla_afectada, operacion, clave, valores_anteriores, valores_nuevos)
     SELECT 'TURNO',
         CASE 
             WHEN d.id_turno IS NULL THEN 'I' 
@@ -156,12 +181,12 @@ END;
 GO
 
 --6. HACE_GUARDIA_EN    
-CREATE OR ALTER TRIGGER trg_aud_hace_guardia ON HACE_GUARDIA_EN
+CREATE OR ALTER TRIGGER dbo.trg_aud_hace_guardia ON dbo.HACE_GUARDIA_EN
 AFTER INSERT, UPDATE, DELETE
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO AUDITORIA_GUARDIAS (tabla_afectada, operacion, clave, valores_anteriores, valores_nuevos)
+    INSERT INTO dbo.AUDITORIA_GUARDIAS (tabla_afectada, operacion, clave, valores_anteriores, valores_nuevos)
     SELECT 'HACE_GUARDIA_EN',
         CASE 
             WHEN d.matricula IS NULL THEN 'I' 

@@ -1,3 +1,6 @@
+﻿SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
 CREATE OR ALTER PROCEDURE dbo.GenerarGuardiasMensuales
     @Anio INT,
     @Mes INT,
@@ -6,6 +9,11 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
+    SET ANSI_PADDING ON;
+    SET ANSI_WARNINGS ON;
+    SET ARITHABORT ON;
+    SET CONCAT_NULL_YIELDS_NULL ON;
+    SET NUMERIC_ROUNDABORT OFF;
 
     IF @Anio < 1900 OR @Anio > 9998 OR @Mes < 1 OR @Mes > 12
         THROW 51000, 'Año o mes inválido.', 1;
@@ -14,7 +22,9 @@ BEGIN
     DECLARE @Fin DATE = EOMONTH(@Inicio);
     DECLARE @Dias INT = DAY(@Fin);
     DECLARE @LockResult INT;
-    DECLARE @Resource NVARCHAR(255) = CONCAT('Hospital_Guardias_', @Anio, '_', RIGHT(CONCAT('0', @Mes), 2));
+    -- Las reglas comparan meses vecinos. Serializar todas las generaciones evita
+    -- que dos meses adyacentes ignoren las asignaciones aún no confirmadas del otro.
+    DECLARE @Resource NVARCHAR(255) = N'Hospital_Guardias';
 
     BEGIN TRY
         BEGIN TRANSACTION;

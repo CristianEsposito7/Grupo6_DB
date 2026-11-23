@@ -7,7 +7,8 @@ export class ErrorSinConfiguracion extends Error {
   constructor() { super("No hay una conexión guardada."); }
 }
 
-const PERFIL = { max: 10, idleTimeoutMillis: 30_000, requestTimeout: 15_000 };
+// El planificador mensual puede superar los 15 segundos de las consultas simples.
+const PERFIL = { max: 10, idleTimeoutMillis: 30_000, requestTimeout: 120_000 };
 const g = globalThis as unknown as { __hospitalPool?: Promise<ConnectionPool> };
 
 export function obtenerPool(): Promise<ConnectionPool> {

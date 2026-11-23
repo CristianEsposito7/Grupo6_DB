@@ -100,7 +100,7 @@ export interface ConsultasHospital {
   consultarComentarios(idInternacion: number, paginacion: Paginacion): Promise<ComentariosInternacion | null>;
 }
 
-export type CodigoError = "VALIDACION" | "NO_ENCONTRADO" | "NO_DISPONIBLE" | "INTERNO";
+export type CodigoError = "VALIDACION" | "NO_ENCONTRADO" | "NO_DISPONIBLE" | "INTERNO" | "CONFLICTO" | "NO_AUTORIZADO" | "PROHIBIDO";
 export type RespuestaApi<T> =
   | { ok: true; datos: T }
   | { ok: false; error: { codigo: CodigoError; mensaje: string } };

@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   const username =
     typeof cuerpo.username === "string" ? cuerpo.username.trim() : "";
   const password = typeof cuerpo.password === "string" ? cuerpo.password : "";
-  if (!username || !password) {
+  if (!username || username.length > 50 || !password || password.length > 1024) {
     return NextResponse.json(
       { error: "Ingresá usuario y contraseña" },
       { status: 400 }

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_SESION, leerToken } from "@/lib/server/sesion";
 
 // Rutas que solo puede usar el rol "admin"
-const SOLO_ADMIN = ["/configuracion", "/api/configuracion"];
+const SOLO_ADMIN = ["/configuracion", "/api/configuracion", "/guardias", "/api/guardias", "/movimientos", "/api/internaciones/ingreso", "/api/internaciones/traslado", "/api/internaciones/egreso"];
 
 function esApi(pathname: string) {
   return pathname.startsWith("/api/");
