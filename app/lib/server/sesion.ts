@@ -10,7 +10,7 @@ export interface Sesion {
 export const COOKIE_SESION = "sesion";
 export const DURACION_SEGUNDOS = 8 * 60 * 60; // 8 horas
 
-const ROLES: Rol[] = ["admin", "medico", "paciente"];
+export const ROLES: Rol[] = ["admin", "medico", "paciente"];
 
 function clave(): Uint8Array {
   const secreto = process.env.AUTH_SECRET;
