@@ -40,6 +40,9 @@ input { display: block; background: white; width: 260px; max-width: 100%; paddin
 .patient-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; margin-top: 22px; }
 .patient-details dt { color: #526970; font-size: 13px; }
 .patient-details dd { margin: 0; font-weight: 550; }
+.doctor-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; margin-top: 22px; }
+.doctor-details dt { color: #526970; font-size: 13px; }
+.doctor-details dd { margin: 0; font-weight: 550; }
 .notice { padding: 16px 18px; border-radius: 8px; background: #f0f5f6; color: #405d67; margin-top: 18px; }
 .notice.error { background: #fff4e7; color: #794918; border: 1px solid #eacba6; }
 .table-wrap { overflow-x: auto; margin-top: 22px; }

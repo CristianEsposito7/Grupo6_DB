@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { CamasSector, ComentariosInternacion, DisponibilidadSector, Paciente, RespuestaApi } from "@/lib/hospital/contracts";
+import type { CamasSector, ComentariosInternacion, DisponibilidadSector, Paciente, Medico, RespuestaApi } from "@/lib/hospital/contracts";
 
 type Estado<T> = { tipo: "inicial" } | { tipo: "cargando" } | { tipo: "error"; mensaje: string } | { tipo: "datos"; datos: T };
 
@@ -168,5 +168,68 @@ export function ConsultaComentarios() {
       </div>}
       <Paginador {...consulta.estado.datos.comentarios} cambiar={(pagina) => consultar(consultado, pagina)} />
     </section>}
+  </>;
+}
+
+export function ConsultaMedico(){
+  const consulta = useConsulta<Medico>();
+  const [matricula, setMatricula] = useState("");
+
+  function buscar(event: FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    const params = new URLSearchParams({matricula});
+    void consulta.consultar(`/api/medicos/particular?${params.toString()}`);
+  }
+
+  return <>
+    <section className="panel" aria-labelledby="buscar-medico-title">
+      <h2 id="buscar-medico-title">Buscar médico</h2>
+      <form className="query-form" onSubmit={buscar}>
+        <div>
+          <label htmlFor="matricula-medico">Matrícula</label>
+          <input
+            id="matricula-medico"
+            type="number"
+            min={0}
+            max={32767}
+            step="1"
+            required
+            value={matricula}
+            onChange={(event) => setMatricula(event.target.value)}
+          />
+          <p className="help">Ingresá el número de matrícula del médico.</p>
+        </div>
+        <button disabled={consulta.estado.tipo === "cargando"}>Consultar médico</button>
+      </form>
+      <EstadoConsulta estado={consulta.estado} />
+    </section>
+    {consulta.estado.tipo === "datos" && (
+      <section className="panel" aria-labelledby="datos-medico-title">
+        <div className="panel-heading">
+          <div>
+            <p className="eyebrow">
+              Médico · Matrícula #{consulta.estado.datos.matricula} · {consulta.estado.datos.documento.tipoDoc} {consulta.estado.datos.documento.nroDoc}
+            </p>
+            <h2 id="datos-medico-title">
+              {consulta.estado.datos.apellido}, {consulta.estado.datos.nombre}
+            </h2>
+          </div>
+        </div>
+        <dl className="patient-details">
+          <div>
+            <dt>Fecha de ingreso</dt>
+            <dd>
+              <time dateTime={consulta.estado.datos.fechaIngreso}>
+                {consulta.estado.datos.fechaIngreso.split("-").reverse().join("/")}
+              </time>
+            </dd>
+          </div>
+          <div>
+            <dt>Máximo de guardias</dt>
+            <dd>{consulta.estado.datos.maxGuardias ?? "Sin límite especificado"}</dd>
+          </div>
+        </dl>
+      </section>
+    )}
   </>;
 }
