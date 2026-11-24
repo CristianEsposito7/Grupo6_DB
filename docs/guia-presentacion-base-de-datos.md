@@ -29,6 +29,7 @@ Estas categorías se combinan: un `SELECT` embebido puede consultar una vista.
 | Operación | Cómo se resuelve | Referencia en la aplicación |
 | --- | --- | --- |
 | Login | SQL embebido sobre `USUARIO` y `PERSONA`; comprueba cuentas activas y recupera el hash bcrypt | [CONSULTA y buscarUsuario](../app/lib/server/auth.ts#L36) |
+| Médico por matrícula | SQL embebido parametrizado sobre la vista `vw_medicos` | [consultarMedico](../app/lib/server/hospital-sql.ts) |
 | Disponibilidad por sector | SQL embebido con `LEFT JOIN` y `COUNT`; incluye sectores con cero camas libres | [consultarDisponibilidad](../app/lib/server/hospital-sql.ts#L57) |
 | Detalle de camas libres | Primero consulta el sector con SQL embebido; después ejecuta `detalle_camas_disponibles`. Filtra por sector y pagina el resultado en TypeScript | [consultarCamasLibres](../app/lib/server/hospital-sql.ts#L133) |
 | Paciente por documento | SQL embebido sobre la función `PacienteParticular` y la vista `VistaDetalleInternacionesPaciente` | [consultarPaciente](../app/lib/server/hospital-sql.ts#L78) |
@@ -45,6 +46,7 @@ Los valores ingresados se vinculan como parámetros mediante `.input(...)`; no s
 
 - [Pacientes.sql](../db/view/Pacientes.sql): crea `VistaPacientes` y `VistaDetalleInternacionesPaciente`.
 - [PacienteParticular.sql](../db/view/PacienteParticular.sql): crea una **función que devuelve una tabla**, no una vista; recibe tipo y número de documento.
+- [Medicos.sql](../db/view/Medicos.sql): crea `vw_medicos`, que relaciona `MEDICO` con `PERSONA` para consultar identidad y datos profesionales por matrícula.
 - [vw_guardias.sql](../db/scripts/views/guardias/vw_guardias.sql): relaciona asignaciones, turnos, especialidades, médicos y personas.
 - [vw_comentarios_visitas_medicas.sql](../db/scripts/views/comentarios/vw_comentarios_visitas_medicas.sql): relaciona los comentarios mediante `REGISTRA`; la fecha y el médico corresponden al recorrido.
 - [vw_auditoria_guardias.sql](../db/scripts/views/auditoria/vw_auditoria_guardias.sql): expone los eventos de `AUDITORIA_GUARDIAS` y agrega información de médico, especialidad y turno cuando sigue disponible. Se usa desde una [consulta SQL manual](../db/scripts/views/auditoria/query_auditoria_guardias.sql); no tiene pantalla ni endpoint en la aplicación.

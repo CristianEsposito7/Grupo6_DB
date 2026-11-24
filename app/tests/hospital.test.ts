@@ -11,6 +11,7 @@ function origen(cambios: Partial<ConsultasHospital> = {}): ConsultasHospital {
     consultarPaciente: async () => null,
     consultarCamasLibres: async () => null,
     consultarComentarios: async () => null,
+    consultarMedico: async () => null,
     ...cambios,
   };
 }
@@ -90,6 +91,42 @@ test("paciente: rechaza tipo y número de documento inválidos antes de consulta
     assert.equal((await responder(() => consultas.paciente(tipo, numero))).status, 400);
   }
   assert.equal(llamadas, 0);
+});
+
+test("médico: matrícula SMALLINT acepta extremos válidos y rechaza entradas inválidas", async () => {
+  for (const matricula of ["0", "32767"]) {
+    let llamada: number | null = null;
+    const consultas = crearConsultasHospital(origen({
+      consultarMedico: async (valor) => {
+        llamada = valor;
+        return { matricula: valor, apellido: "Prueba", nombre: "Ana", documento: { tipoDoc: "DNI", nroDoc: 12345678 }, fechaIngreso: "2026-01-02", maxGuardias: null };
+      },
+    }));
+    assert.equal((await responder(() => consultas.medico(matricula))).status, 200);
+    assert.equal(llamada, Number(matricula));
+  }
+
+  let llamadas = 0;
+  const consultas = crearConsultasHospital(origen({
+    consultarMedico: async () => {
+      llamadas++;
+      return null;
+    },
+  }));
+  for (const matricula of ["-1", "32768", "1.5", "", "texto", "1e2"]) {
+    assert.equal((await responder(() => consultas.medico(matricula))).status, 400);
+  }
+  assert.equal(llamadas, 0);
+});
+
+test("médico: devuelve NO_ENCONTRADO cuando el adaptador retorna null", async () => {
+  const consultas = crearConsultasHospital(origen());
+  const response = await responder(() => consultas.medico("123"));
+  assert.equal(response.status, 404);
+  assert.deepEqual(await response.json(), {
+    ok: false,
+    error: { codigo: "NO_ENCONTRADO", mensaje: "No se encontró ningún médico con esa matrícula." },
+  });
 });
 
 test("camas: sector cero y página se transmiten sin perder identidad; cero camas es éxito", async () => {

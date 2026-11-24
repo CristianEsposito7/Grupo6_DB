@@ -6,9 +6,10 @@ IF COL_LENGTH('dbo.PERSONA', 'activo') IS NULL
 IF OBJECT_ID('dbo.USUARIO','U') IS NULL OR OBJECT_ID('dbo.AUDITORIA_GUARDIAS','U') IS NULL
     THROW 54006, 'Faltan usuarios o la tabla canónica de auditoría.', 1;
 IF OBJECT_ID('dbo.vw_guardias','V') IS NULL
+   OR OBJECT_ID('dbo.vw_medicos','V') IS NULL
    OR OBJECT_ID('dbo.vw_comentarios_visitas_medicas','V') IS NULL
    OR OBJECT_ID('dbo.vw_auditoria_guardias','V') IS NULL
-    THROW 54007, 'Faltan las vistas de guardias, comentarios o auditoría.', 1;
+    THROW 54007, 'Faltan las vistas de médicos, guardias, comentarios o auditoría.', 1;
 IF (SELECT COUNT(*) FROM sys.triggers WHERE name IN
     ('trg_aud_proteger','trg_aud_medico','trg_aud_se_especializa','trg_aud_vacaciones','trg_aud_turno','trg_aud_hace_guardia')
     AND is_disabled=0) <> 6

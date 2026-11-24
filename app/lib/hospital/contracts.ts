@@ -97,6 +97,7 @@ export interface ConsultasHospital {
   consultarDisponibilidad(): Promise<DisponibilidadSector[]>;
   consultarPaciente(tipoDoc: string, nroDoc: number): Promise<Paciente | null>;
   consultarCamasLibres(idSector: number, paginacion: Paginacion): Promise<CamasSector | null>;
+  consultarMedico(matricula: number): Promise<Medico | null>;
   consultarComentarios(idInternacion: number, paginacion: Paginacion): Promise<ComentariosInternacion | null>;
 }
 

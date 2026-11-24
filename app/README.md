@@ -21,6 +21,7 @@ En otros shells se puede usar `npm` directamente. `npm.cmd` evita el bloqueo de 
 - `/guardias`: generar, reemplazar explícitamente y consultar guardias del mes, con detalle y resumen por médico/especialidad (administrador).
 - `/movimientos`: ingreso, traslado y egreso mediante procedimientos transaccionales de SQL Server (administrador).
 - `/pacientes`: paciente particular, listado de pacientes e historial desde las vistas entregadas.
+- `/medicos`: consulta de datos del médico por matrícula mediante `dbo.vw_medicos`.
 - `/habitaciones`: disponibilidad por sector y detalle paginado de camas.
 - `/internaciones`: búsqueda de comentarios por número de internación.
 - `/configuracion`: formulario para guardar y probar una conexión SQL Server, con autenticación SQL o Windows integrada.
@@ -39,6 +40,7 @@ API disponible:
 - `GET /api/sectores/[idSector]/camas-libres?pagina=1&tamanio=20`
 - `GET /api/internaciones/[idInternacion]/comentarios?pagina=1&tamanio=20`
 - `GET /api/pacientes` y `GET /api/pacientes/particular?tipoDoc=DNI&nroDoc=99000000`
+- `GET /api/medicos/particular?matricula=0` (matrícula válida entre 0 y 32767).
 - `GET /api/internaciones` (opcional: tipoDoc y nroDoc)
 - `GET /api/guardias?anio=2027&mes=1` y `POST /api/guardias`
 - `POST /api/internaciones/ingreso`, `/api/internaciones/traslado`, `/api/internaciones/egreso`

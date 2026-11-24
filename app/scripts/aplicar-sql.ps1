@@ -25,7 +25,7 @@ try {
         $archivos = @(
             'db/scripts/compatibilidad_app.sql',
             'db/scripts/users.sql', 'db/seed/user_admin.sql', 'db/seed/cargarUsers.sql',
-            'db/view/Pacientes.sql', 'db/view/PacienteParticular.sql',
+            'db/view/Pacientes.sql', 'db/view/PacienteParticular.sql', 'db/view/Medicos.sql',
             'db/scripts/IngresarPaciente.sql', 'db/scripts/TrasladarPaciente.sql',
             'db/scripts/EgresarPaciente.sql', 'db/scripts/GenerarGuardiasMensuales.sql',
             'db/area_de_internaciones.sql', 'db/scripts/indices.sql',
