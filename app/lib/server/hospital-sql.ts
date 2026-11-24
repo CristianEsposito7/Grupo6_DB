@@ -1,7 +1,7 @@
 import "server-only";
 import type { ConnectionPool } from "mssql";
 import type {
-  ConsultasHospital, DisponibilidadSector, Paciente, Paginacion,
+  ConsultasHospital, DisponibilidadSector, Paciente, Medico, Paginacion,
 } from "../hospital/contracts";
 import { ErrorConexion } from "../connection/validation";
 import { ErrorHospital } from "../hospital/service";
@@ -273,6 +273,50 @@ export function crearAdaptadorSql(): ConsultasHospital {
           pagina: paginacion.pagina,
           tamanio: paginacion.tamanio,
         },
+      };
+    }),
+
+    consultarMedico: (matricula) => conPool(async (pool) => {
+      const resultado = await pool.request()
+        .input("matricula", matricula)
+        .query<Medico & {
+          matricula: number;
+          tipoDoc: string;
+          nroDoc: number;
+          apellido: string;
+          nombre: string;
+          fechaIngreso: string;
+          maxGuardias: number | null;
+          cuilCuit: string;
+          activo: boolean;
+        }>(`
+          SELECT
+            matricula,
+            tipo_doc AS tipoDoc,
+            nro_doc AS nroDoc,
+            apellido,
+            nombre_persona AS nombre,
+            CONVERT(char(10), fecha_de_ingreso, 23) AS fechaIngreso,
+            max_guardias AS maxGuardias,
+            cuil_cuit AS cuilCuit,
+            activo
+          FROM dbo.vw_medicos
+          WHERE matricula = @matricula;
+        `);
+
+      const fila = resultado.recordset[0];
+      if (!fila) return null;
+
+      return {
+        matricula: fila.matricula,
+        nombre: fila.nombre,
+        apellido: fila.apellido,
+        documento: {
+          tipoDoc: fila.tipoDoc,
+          nroDoc: fila.nroDoc,
+        },
+        fechaIngreso: fila.fechaIngreso,
+        maxGuardias: fila.maxGuardias,
       };
     }),
   };

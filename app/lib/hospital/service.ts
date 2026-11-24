@@ -1,4 +1,4 @@
-import type { ConsultasHospital, Paciente, Paginacion, CodigoError } from "./contracts.ts";
+import type { ConsultasHospital, Paciente, Medico, Paginacion, CodigoError } from "./contracts.ts";
 
 export class ErrorHospital extends Error {
   readonly codigo: CodigoError;
@@ -53,5 +53,13 @@ export function crearConsultasHospital(origen: ConsultasHospital) {
       if (resultado === null) throw new ErrorHospital("NO_ENCONTRADO", "No se encontró la internación.");
       return resultado;
     },
+    async medico(matriculaStr: string | null): Promise<Medico>{
+      const mat = entero(matriculaStr ?? "", "La matrícula",0,32_767);
+      const resultado = await origen.consultarMedico(mat);
+      if(resultado == null){
+        throw new ErrorHospital("NO_ENCONTRADO","No se encontró ningún médico con esa matrícula.")
+      }
+      return resultado;
+    }
   };
 }

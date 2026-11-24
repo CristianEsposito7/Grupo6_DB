@@ -44,6 +44,20 @@ try {
     assert.equal(r.status, 200);
     const sesion = await r.json(); assert.equal(sesion.username, usuario);
     const cookie = r.headers.get("set-cookie")?.split(";")[0]; assert.ok(cookie);
+    if (autenticados.length === 0) {
+      const medico = (await pool.request().query("SELECT TOP(1) matricula,tipo_doc,nro_doc FROM dbo.MEDICO ORDER BY matricula;")).recordset[0];
+      assert.ok(medico, "Falta un médico para probar la integración del PR #18.");
+      const paginaMedicos = await fetch(origen + "/medicos", { headers: { Cookie: cookie } });
+      assert.equal(paginaMedicos.status, 200);
+      const consultaMedico = await fetch(origen + `/api/medicos/particular?matricula=${medico.matricula}`, { headers: { Cookie: cookie } });
+      assert.equal(consultaMedico.status, 200);
+      const ficha = (await consultaMedico.json()).datos;
+      assert.equal(ficha.matricula, medico.matricula);
+      assert.equal(ficha.documento.tipoDoc, medico.tipo_doc);
+      assert.equal(ficha.documento.nroDoc, medico.nro_doc);
+      const invalida = await fetch(origen + "/api/medicos/particular?matricula=32768", { headers: { Cookie: cookie } });
+      assert.equal(invalida.status, 400);
+    }
     // La ruta usa la sesión real; el usuario enviado en el cuerpo se ignora.
     const fallo = await fetch(origen + "/api/guardias", { method: "POST", headers: { Cookie: cookie, Origin: origen, "Content-Type": "application/json" }, body: JSON.stringify({ anio: 2027, mes: 13, usuario: "suplantado" }) });
     assert.equal(fallo.status, 400);
