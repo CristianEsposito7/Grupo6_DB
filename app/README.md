@@ -4,6 +4,37 @@ Aplicación Next.js con App Router y TypeScript. Node.js 24 recomendado para eje
 
 Para estudiar y presentar: [guía de conexión, consultas, transacciones, procedimientos, triggers e índices](../docs/guia-presentacion-base-de-datos.md).
 
+## Arranque completo en localhost
+
+Desde la raíz del repositorio, con Node.js 24+, SQL Server local iniciado y `sqlcmd` instalado:
+
+```powershell
+.\iniciar-local.cmd
+```
+
+El script instala las dependencias de `app`, crea Hospital con `db/scripts/CREATE DATABASE Hospital;.sql` si falta y ejecuta `db/seed/poblar_hospital.sql` cuando las 18 tablas están vacías. La carga se envuelve en una transacción. Si la base ya tiene datos, los conserva. Después instala usuarios, vistas, procedimientos, triggers e índices con el instalador existente y ejecuta Next.js en `http://localhost:3000`, accesible solo desde la máquina local. Ctrl+C detiene el servidor.
+
+Reutiliza `app/.local/database.json` si existe; de lo contrario utiliza autenticación Windows contra `localhost:1433`, con confianza en el certificado local. Windows requiere ODBC Driver 18. La cuenta SQL usada debe tener permisos para crear la base y sus objetos. `AUTH_SECRET` se genera en `app/.env.local` si falta; ambos archivos quedan fuera de Git.
+
+Si `admin` no existe, crea esa cuenta web con una contraseña aleatoria y la muestra una sola vez en la terminal. Si existe, conserva su contraseña. Para elegir una contraseña inicial o usar autenticación SQL se pueden pasar valores SecureString desde PowerShell:
+
+```powershell
+# SQL Express con instancia nombrada (sin puerto explícito).
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\iniciar-local.ps1 -Servidor 'localhost\SQLEXPRESS' -PuertoSql 0
+
+# Cuenta SQL; la contraseña no se incluye en la línea de comandos.
+$credencialSql = Get-Credential
+.\iniciar-local.ps1 -Autenticacion sql -UsuarioSql $credencialSql.UserName -ContrasenaSql $credencialSql.Password
+
+# Solo preparar la base y configuración, sin iniciar Next.js.
+.\iniciar-local.cmd -SoloPreparar
+
+# Otro puerto para la aplicación.
+.\iniciar-local.cmd -Puerto 3001
+```
+
+`-ClaveAdmin (Read-Host -AsSecureString)` permite elegir la clave al crear la cuenta; no modifica una cuenta existente. `-OmitirDependencias` omite `npm ci` si ya se instalaron las dependencias. En los arranques normales, una marca local del lockfile evita reinstalarlas mientras no cambie `app/package-lock.json`.
+
 Desde esta carpeta:
 
 ```powershell
